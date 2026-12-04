@@ -1,0 +1,117 @@
+# EMU Connect – lokale Home Assistant App
+
+## Umfang
+
+Mehrere **EMU Professional mit TCP/IP-Modul** auslesen. Grundlage:
+EMU Modbus TCP Spezifikation V1.4 vom 13.06.2024. Ausschließlich FC03
+(Read Holding Registers); keine Schreibfunktion, keine `/set`-Topics,
+keine Schalter oder Automationen. Die Messwerte werden nicht im Zähler verändert.
+
+Pro Zähler steht ein **lokaler, rücksetzbarer Verbrauchszähler** zur Verfügung.
+Ein bestätigter Reset liest den aktuellen Original-Gesamtstand und speichert
+ihn als Startwert. Die Differenz wird separat in kWh angezeigt und als eigener
+MQTT-Sensor veröffentlicht. Der physische Zählerstand und der Recorder-Verlauf
+bleiben unverändert. Startwert und Zeitpunkt bleiben über App-Neustarts erhalten.
+Ohne ersten Reset oder bei einem unter den Startwert gesunkenen Originalstand
+ist der Verbrauchssensor nicht verfügbar; es wird kein negativer Wert erzeugt.
+Es gibt absichtlich keinen MQTT-Steuerbefehl für den Reset.
+
+## Monotone kWh-Werte und Kalenderverbräuche
+
+Für **jeden** gelesenen kWh-Zähler (auch Bezug/Lieferung, Phasen und Tarife)
+wird ein gültiger Höchststand dauerhaft gespeichert, bevor Daten veröffentlicht
+werden. Kleinere Werte wie ein temporärer Nullstand nach Stromausfall werden
+ausgeblendet und niemals als Reset behandelt. `900 → 0 → 903` wird dadurch zu
+`900 → nicht verfügbar → 903`. Fehlende Daten werden nicht durch Null ersetzt.
+Diese Sicherung bleibt auch nach App-Neustart und Änderung der Geräte-IP erhalten.
+Bei einem tatsächlichen Zählertausch ein neues Gerät anlegen.
+
+Zusätzlich gibt es pro Gerät Tages-, Monats- und Jahresverbrauch auf Basis des
+Gesamtbezugs. Alle kWh-Sensoren verwenden `state_class: total_increasing`.
+Die drei Kalenderzähler beginnen **nur** am entsprechenden Kalenderwechsel neu;
+der manuelle Verbrauchszähler nur nach bestätigtem Reset.
+Standard-Zeitzone ist `Europe/Berlin` (änderbar über `EMU_TIME_ZONE`/`TZ`).
+
+Die erstmalige Erfassung beginnt beim ersten gültigen Stand und wird als
+Teilzeitraum gekennzeichnet. Beim normalen Kalenderwechsel wird die Differenz
+zum vorigen Messintervall dem Erfassungszeitpunkt zugeordnet (Genauigkeit des
+Abfrageintervalls). Nach längerer Unterbrechung über eine Kalendergrenze wird
+kein unbekannter Verbrauch auf Tage geschätzt: Der betroffene neue Zeitraum
+beginnt bei der nächsten gültigen Ablesung und bleibt als Teilzeitraum markiert.
+Größere, unverändert laufende Zeiträume behalten die gesamte messbare Differenz.
+Ein späterer App-Reset verändert die Kalenderzähler nicht.
+
+Die lokale Rechenlogik ist mit `node scripts/test-energy-accounting.mjs` prüfbar.
+
+Die Home-Assistant-Anbindung folgt den Mustern des vom Nutzer genannten
+[Blauberg-S21-Projekts](https://github.com/plasmonized/homeassistant_blauberg_s21_ui):
+Ingress auf Port 8099, MQTT-Service-Erkennung, MQTT Discovery und persistente
+Daten unter `/data`. Es werden keine Lüftungssteuerungen oder deren Datenbank übernommen.
+
+## Experimenteller Stand
+
+Die Web-App und das Paket werden gebaut. Eine Installation auf einem echten
+Home-Assistant-Supervisor sowie Messungen an echten EMU-Zählern und einem
+lokalen MQTT-Broker konnten in der Entwicklungsumgebung nicht geprüft werden.
+Dies ist noch keine auf Hardware bestätigte Veröffentlichung.
+
+## Paket erstellen und installieren
+
+1. Im Projekt `pnpm install --frozen-lockfile` ausführen.
+2. `node scripts/package-homeassistant.mjs` ausführen.
+3. Den erzeugten Ordner `generated-artifacts/homeassistant/emu_connect`
+   in den lokalen Apps-/Add-ons-Ordner des Home-Assistant-Hosts kopieren
+   (bei bestehenden Installationen normalerweise `/addons/emu_connect`).
+   Den Ordner `/addons` nicht mit dem normalen HA-Konfigurationsordner verwechseln.
+4. Den App Store über das Menü neu laden, unter „Lokale Apps“ EMU Connect
+   installieren und starten. Home Assistant OS mit Supervisor ist erforderlich.
+5. Web-Oberfläche über „Weboberfläche öffnen“/Ingress aufrufen.
+   Es gibt standardmäßig keinen freigegebenen Direktzugriffsport.
+6. Zähler mit jeweils eigener privater IPv4-Adresse anlegen; Standardport 502.
+   Das Modul ignoriert laut EMU-Handbuch die Unit-ID. Standard 1 bleibt konfigurierbar.
+7. MQTT wird aus dem Supervisor-Service übernommen, wenn vorhanden.
+   Alternativ Broker-IP und Zugangsdaten in den App-Optionen konfigurieren.
+   MQTT-Passwörter niemals in Git oder im Chat hinterlegen.
+8. MQTT-Integration in Home Assistant aktivieren. Nach erfolgreichem Lesen
+   werden unterstützte Sensoren per Discovery mit stabilen IDs veröffentlicht.
+
+## Konfiguration und Sicherheit
+
+- Ingress nutzt die Home-Assistant-Anmeldung. Der Server akzeptiert im
+  App-Modus nur den offiziellen Ingress-Proxy `172.30.32.2`.
+- Kein `homeassistant_api`, kein `hassio_api` und kein manuell eingegebener
+  Home-Assistant-Token erforderlich. Der MQTT-Service wird per Bashio abgefragt.
+- Standalone-Modus besitzt keine eigene Anmeldung: nur im vertrauenswürdigen LAN
+  verwenden, niemals ungeschützt im Internet veröffentlichen.
+- Manuell eingegebene Geräte-/Broker-Adressen müssen private IPv4-Adressen sein.
+  Automatisch vom Supervisor gelieferte Broker-DNS-Namen sind ebenfalls erlaubt.
+- Zähler-/MQTT-Einstellungen liegen atomar geschrieben unter `/data/emu-config.json`.
+  Es wird keine zusätzliche PostgreSQL-Installation benötigt.
+- In der UI gespeicherte MQTT-Brokereinstellungen haben nach der Ersteinrichtung
+  Vorrang vor den Startoptionen. Das Passwort bleibt ausschließlich in den
+  App-Optionen bzw. `EMU_MQTT_PASSWORD` und wird nicht an die Weboberfläche geliefert.
+- Bereits veröffentlichte Discovery-Einträge werden bei Zählerlöschung bzw.
+  Konfigurationswechsel entfernt. Dazu muss der vorherige Broker erreichbar sein.
+- Demo-Zähler gibt es nur in der Entwicklungsansicht. Sie sind klar markiert,
+  werden nie abgefragt und senden niemals MQTT-Daten.
+
+## Messwerte
+
+Wirkenergie Bezug/Lieferung, Tarifzähler, induktive/kapazitive Blindenergie,
+Wirk-/Blind-/Scheinleistung, Spannung und Strom, phasenbezogene Werte,
+Minima/Maxima und Zeitpunkte, Leistungsfaktor, Frequenz, Spannungsausfälle,
+Stromwandlerfaktor und aktiver Tarif. Nicht unterstützte Werte bleiben leer
+und erhalten keine Discovery-Entität. Die redundanten 32-Bit-Energiezähler
+werden zugunsten der 64-Bit-Versionen nicht doppelt veröffentlicht.
+
+Register sind im Handbuch 1-basiert: auf dem Draht wird genau einmal 1
+abgezogen. Werte sind vorzeichenbehaftete Big-Endian-Ganzzahlen. Der kleinste
+Wert des jeweiligen Datentyps bedeutet „nicht vorhanden“, nicht einen Messwert.
+Im Handbuch ist die Phasenbezeichnung bei Register 4581 widersprüchlich;
+die Oberfläche benennt diesen Zeitpunkt deshalb über die Registeradresse.
+
+Discovery erzeugt Home-Assistant-Entitäten, aber keine eigene Langzeitdatenbank:
+Verlauf und Langzeitstatistik speichert Home Assistants Recorder entsprechend
+der dortigen Einstellungen. Energiezähler tragen `total_increasing` und kWh.
+Die Übersicht summiert aktuell erreichbare Zähler; überlappende Haupt- und
+Unterzähler nicht als gemeinsamen Hausverbrauch interpretieren.

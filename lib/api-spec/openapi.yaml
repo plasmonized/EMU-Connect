@@ -11,6 +11,137 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /meters:
+    get:
+      operationId: listMeters
+      responses:
+        "200":
+          description: All meters and latest readings
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Meter" } }
+    post:
+      operationId: createMeter
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MeterInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Meter" }
+  /meters/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getMeter
+      responses:
+        "200":
+          description: Meter
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Meter" }
+    put:
+      operationId: updateMeter
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MeterInput" }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Meter" }
+    delete:
+      operationId: deleteMeter
+      responses:
+        "204": { description: Deleted }
+  /meters/{id}/poll:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: pollMeter
+      responses:
+        "200":
+          description: Latest poll result including errors
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Meter" }
+  /meters/{id}/reset-consumption:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: resetConsumption
+      summary: Set a local consumption baseline without writing to the meter
+      responses:
+        "200":
+          description: Counter reset using a fresh successful reading
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Meter" }
+  /overview:
+    get:
+      operationId: getOverview
+      responses:
+        "200":
+          description: Bridge overview
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Overview" }
+  /mqtt:
+    get:
+      operationId: getMqtt
+      responses:
+        "200":
+          description: MQTT configuration and live status
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MqttStatus" }
+    put:
+      operationId: updateMqtt
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MqttInput" }
+      responses:
+        "200":
+          description: Saved and connection started
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MqttStatus" }
+  /mqtt/discover:
+    post:
+      operationId: publishDiscovery
+      responses:
+        "200":
+          description: Discovery published
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ActionResult" }
+  /registers:
+    get:
+      operationId: listRegisters
+      responses:
+        "200":
+          description: Supported register definitions
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Register" } }
+  /activity:
+    get:
+      operationId: getActivity
+      responses:
+        "200":
+          description: Recent events
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Activity" } }
   /healthz:
     get:
       operationId: healthCheck
@@ -26,6 +157,129 @@ paths:
                 $ref: "#/components/schemas/HealthStatus"
 components:
   schemas:
+    MeterInput:
+      type: object
+      required: [name, host, port, unitId, interval, enabled, mqttEnabled]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 80 }
+        host: { type: string, minLength: 1, maxLength: 253 }
+        port: { type: integer, minimum: 1, maximum: 65535 }
+        unitId: { type: integer, minimum: 0, maximum: 255 }
+        interval: { type: integer, minimum: 5, maximum: 3600 }
+        enabled: { type: boolean }
+        mqttEnabled: { type: boolean }
+        location: { type: string, maxLength: 80 }
+    Meter:
+      type: object
+      required: [id, name, host, port, unitId, interval, enabled, mqttEnabled, location, demo, status, error, lastSeen, readings, periodEnergy, periodStartedAt, energyPeriods, energyWarning]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        host: { type: string }
+        port: { type: integer }
+        unitId: { type: integer }
+        interval: { type: integer }
+        enabled: { type: boolean }
+        mqttEnabled: { type: boolean }
+        location: { type: string }
+        demo: { type: boolean }
+        status: { type: string, enum: [online, offline, pending, disabled, demo] }
+        error: { type: [string, "null"] }
+        lastSeen: { type: [string, "null"] }
+        readings: { type: array, items: { $ref: "#/components/schemas/Reading" } }
+        periodEnergy: { type: [number, string, "null"] }
+        periodStartedAt: { type: [string, "null"] }
+        energyPeriods: { $ref: "#/components/schemas/EnergyPeriods" }
+        energyWarning: { type: [string, "null"] }
+    EnergyPeriods:
+      type: object
+      required: [day, month, year, timezone]
+      properties:
+        timezone: { type: string }
+        day: { $ref: "#/components/schemas/EnergyPeriod" }
+        month: { $ref: "#/components/schemas/EnergyPeriod" }
+        year: { $ref: "#/components/schemas/EnergyPeriod" }
+    EnergyPeriod:
+      type: object
+      required: [value, period, startedAt, partial]
+      properties:
+        value: { type: [number, string, "null"] }
+        period: { type: string }
+        startedAt: { type: [string, "null"] }
+        partial: { type: boolean }
+    Register:
+      type: object
+      required: [key, name, address, words, unit, category, scale]
+      properties:
+        key: { type: string }
+        name: { type: string }
+        address: { type: integer }
+        words: { type: integer }
+        unit: { type: string }
+        category: { type: string }
+        scale: { type: number }
+    Reading:
+      type: object
+      required: [key, name, address, unit, category, value]
+      properties:
+        key: { type: string }
+        name: { type: string }
+        address: { type: integer }
+        unit: { type: string }
+        category: { type: string }
+        value: { type: [number, string, "null"] }
+    Overview:
+      type: object
+      required: [totalMeters, onlineMeters, demoMeters, totalPower, totalEnergy, entities, mqttConnected, localNotice]
+      properties:
+        totalMeters: { type: integer }
+        onlineMeters: { type: integer }
+        demoMeters: { type: integer }
+        totalPower: { type: [number, "null"] }
+        totalEnergy: { type: [number, "null"] }
+        entities: { type: integer }
+        mqttConnected: { type: boolean }
+        localNotice: { type: string }
+    MqttInput:
+      type: object
+      required: [host, port, username, tls, enabled, discoveryPrefix, topicPrefix]
+      properties:
+        host: { type: string, maxLength: 253 }
+        port: { type: integer, minimum: 1, maximum: 65535 }
+        username: { type: string, maxLength: 100 }
+        tls: { type: boolean }
+        enabled: { type: boolean }
+        discoveryPrefix: { type: string, pattern: "^[a-zA-Z0-9_-]+$" }
+        topicPrefix: { type: string, pattern: "^[a-zA-Z0-9_-]+$" }
+    MqttStatus:
+      type: object
+      required: [host, port, username, tls, enabled, discoveryPrefix, topicPrefix, connected, error, passwordConfigured, publishedEntities]
+      properties:
+        host: { type: string }
+        port: { type: integer }
+        username: { type: string }
+        tls: { type: boolean }
+        enabled: { type: boolean }
+        discoveryPrefix: { type: string }
+        topicPrefix: { type: string }
+        connected: { type: boolean }
+        error: { type: [string, "null"] }
+        passwordConfigured: { type: boolean }
+        publishedEntities: { type: integer }
+    Activity:
+      type: object
+      required: [id, time, message, level]
+      properties:
+        id: { type: string }
+        time: { type: string }
+        message: { type: string }
+        level: { type: string, enum: [info, success, error] }
+    ActionResult:
+      type: object
+      required: [message, count]
+      properties:
+        message: { type: string }
+        count: { type: integer }
     HealthStatus:
       type: object
       properties:

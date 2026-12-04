@@ -1,0 +1,1 @@
+- [EMU product scope](emu-product-scope.md) — read-only meters, app-side kWh reset, and the user's Blauberg project as the Home Assistant reference.

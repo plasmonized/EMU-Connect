@@ -1,44 +1,63 @@
-# [Project name]
+# EMU Connect
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+Deutschsprachige, ausschließlich lesende Modbus-TCP-Anbindung mehrerer EMU-Professional-Energiezähler mit Home-Assistant-MQTT-Sensoren.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
+- API und Web-Oberfläche über ihre bestehenden, verwalteten Workflows starten.
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+- `node scripts/test-energy-accounting.mjs` — Rücksprünge, Neustarts und Kalenderverbräuche prüfen
+- `node scripts/package-homeassistant.mjs` — lokales HA-App-Paket unter `generated-artifacts/homeassistant/emu_connect` bauen
 
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
 - API: Express 5
-- DB: PostgreSQL + Drizzle ORM
+- EMU-Konfiguration und Energie-Höchststände: atomare JSON-Datei mit fsync unter `EMU_DATA_DIR` (Home Assistant: `/data`)
+- Die mitgelieferte PostgreSQL-Bibliothek wird von EMU Connect nicht benötigt oder verändert.
 - Validation: Zod (`zod/v4`), `drizzle-zod`
 - API codegen: Orval (from OpenAPI spec)
 - Build: esbuild (CJS bundle)
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `artifacts/emu-connect/src/`: Oberfläche
+- `artifacts/api-server/src/lib/emu/`: Register, Modbus, Energieabrechnung, MQTT, Persistenz
+- `artifacts/api-server/src/routes/emu.ts`: HTTP-Schnittstellen
+- `lib/api-spec/openapi.yaml`: API-Vertrag; nach Änderungen Codegen ausführen
+- `homeassistant/emu_connect/`: App-Metadaten, Startskript und Installationsanleitung
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- Für eine kleine lokale Home-Assistant-App keine zusätzliche Datenbankinstallation: Konfiguration und Energie-Höchststände unter `/data`.
+- Bestehendes Blauberg-S21-Projekt des Nutzers als Muster für Ingress, Supervisor-MQTT-Service-Erkennung und MQTT Discovery; keine Lüftungssteuerung übernehmen.
+- Home-Assistant-App nur über Ingress, ohne freigegebenen Direktport; Standalone-Oberfläche ohne Anmeldung niemals öffentlich betreiben.
+- Keine Schätzung unbekannter Tagesanteile nach langen Lücken über Kalendergrenzen; betroffene Zeiträume als unvollständig kennzeichnen.
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- Mehrere Zähler anlegen, bearbeiten, löschen, abfragen und pausieren; 115 dokumentierte Registerdefinitionen.
+- MQTT-Sensoren mit stabiler Geräteidentität, Verfügbarkeit und `total_increasing` für kWh.
+- Persistente Sicherung aller physischen kWh-Zähler gegen Rücksprünge bei Ausfall/Reconnect.
+- Tages-, Monats- und Jahresverbrauch pro Zähler; separater App-Verbrauchszähler mit bestätigtem Reset.
+- Vollständige Live-Prüfung benötigt die EMU-Geräte, einen MQTT-Broker und einen Supervisor im lokalen Netzwerk. Das HA-Paket ist experimentell.
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- Nur auslesen, keine Zählerregister schreiben.
+- Reset ausschließlich als App-Verbrauchszähler; originalen EMU-Gesamtstand erhalten.
+- Bei `900 → 0 → 903` den ungültigen Nullwert auslassen, nicht als Reset veröffentlichen.
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- EMU-Handbuch V1.4: Register 1-basiert, auf dem Draht minus 1; signed Big Endian, Minimalwert = nicht verfügbar.
+- Manuelle Geräte-/Brokeradressen: private IPv4. Automatisch vom Supervisor provisionierte MQTT-Hostnamen ebenfalls erlaubt.
+- Passwörter ausschließlich per `mqtt_password`-App-Option bzw. `EMU_MQTT_PASSWORD`, nie an die Weboberfläche ausgeben.
+- Zeitbasis `EMU_TIME_ZONE` bzw. `TZ`, sonst `Europe/Berlin`.
+- Zähleridentität ist die interne ID, nicht die IP. IP-Wechsel darf keine Höchststände löschen; physische Ersatzgeräte neu anlegen.
+- Demo-Zähler nur in Entwicklung, nie als echte Verbindung oder MQTT-Quelle behandeln.
 
 ## Pointers
 

@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "EMU Connect"
+description = "Deutschsprachige Verwaltung mehrerer EMU Professional Dreiphasen-Energiezähler über Modbus TCP mit Messwertanzeige und Home Assistant MQTT Discovery."
+version = "1.0.0"
+id = "artifacts/emu-connect"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25578
+
+[services.development]
+run = "pnpm --filter @workspace/emu-connect run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/emu-connect", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/emu-connect/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25578"
+BASE_PATH = "/"

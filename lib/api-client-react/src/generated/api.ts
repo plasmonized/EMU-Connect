@@ -29,6 +29,7 @@ import type {
   Activity,
   HealthStatus,
   Meter,
+  MeterHistory,
   MeterInput,
   MqttInput,
   MqttStatus,
@@ -627,6 +628,107 @@ export const useResetConsumption = <TError = ErrorType<unknown>,
       > => {
       return useMutation(getResetConsumptionMutationOptions(options), queryClient);
     }
+
+export const getGetMeterHistoryUrl = (id: string,) => {
+
+
+
+
+  return `/api/meters/${id}/history`
+}
+
+/**
+ * @summary Last 48 hours of power and interval consumption
+ */
+export const getMeterHistory = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<MeterHistory> => {
+
+  return customFetch<MeterHistory>(getGetMeterHistoryUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMeterHistoryQueryKey = (id: string,) => {
+    return [
+    `/api/meters/${id}/history`
+    ] as const;
+    }
+
+
+export const getGetMeterHistoryQueryOptions = <TData = Awaited<ReturnType<typeof getMeterHistory>>, TError = ErrorType<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMeterHistory>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMeterHistoryQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMeterHistory>>> = ({ signal }) => getMeterHistory(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMeterHistory>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetMeterHistoryQueryResult = NonNullable<Awaited<ReturnType<typeof getMeterHistory>>>
+export type GetMeterHistoryQueryError = ErrorType<unknown>
+
+
+export function useGetMeterHistory<TData = Awaited<ReturnType<typeof getMeterHistory>>, TError = ErrorType<unknown>>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMeterHistory>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMeterHistory>>,
+          TError,
+          Awaited<ReturnType<typeof getMeterHistory>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetMeterHistory<TData = Awaited<ReturnType<typeof getMeterHistory>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMeterHistory>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMeterHistory>>,
+          TError,
+          Awaited<ReturnType<typeof getMeterHistory>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetMeterHistory<TData = Awaited<ReturnType<typeof getMeterHistory>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMeterHistory>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Last 48 hours of power and interval consumption
+ */
+
+export function useGetMeterHistory<TData = Awaited<ReturnType<typeof getMeterHistory>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMeterHistory>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetMeterHistoryQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getGetOverviewUrl = () => {
 

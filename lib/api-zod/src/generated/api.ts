@@ -383,6 +383,30 @@ export const ResetConsumptionResponse = zod.object({
 })
 
 
+/**
+ * @summary Last 48 hours of power and interval consumption
+ */
+export const GetMeterHistoryParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const GetMeterHistoryResponse = zod.object({
+  "meterId": zod.string(),
+  "demo": zod.boolean(),
+  "timezone": zod.string(),
+  "from": zod.string(),
+  "to": zod.string(),
+  "recordingSince": zod.string().nullable(),
+  "resolutionMinutes": zod.int(),
+  "points": zod.array(zod.object({
+  "time": zod.string(),
+  "powerW": zod.number().nullable(),
+  "energyKwh": zod.number().nullable(),
+  "partial": zod.boolean()
+}))
+})
+
+
 export const GetOverviewResponse = zod.object({
   "totalMeters": zod.int(),
   "onlineMeters": zod.int(),

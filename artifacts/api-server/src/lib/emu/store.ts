@@ -12,6 +12,7 @@ export type MqttInput = z.infer<typeof UpdateMqttBody>;
 export type StoredMeter = MeterInput & { id: string; demo: boolean; baseline?: string; resetAt?: string };
 interface State { meters: StoredMeter[]; mqtt: MqttInput; discoveredIds?: string[]; energyLedgers?: Record<string, EnergyLedger> }
 const dir = process.env.EMU_DATA_DIR || path.resolve(process.cwd(), "data");
+export const dataDirectory = dir;
 const file = path.join(dir, "emu-config.json");
 mkdirSync(dir, { recursive: true, mode: 0o700 });
 let state: State;

@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   useCreateMeter, useUpdateMeter, useDeleteMeter,
-  getListMetersQueryKey, getGetOverviewQueryKey, getGetMeterQueryKey, getGetActivityQueryKey,
+  getListMetersQueryKey, getGetOverviewQueryKey, getGetMeterQueryKey, getGetActivityQueryKey, getGetMeterHistoryQueryKey,
   type Meter, type MeterInput,
 } from "@workspace/api-client-react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -25,7 +25,10 @@ export function useInvalidateMeters() {
     qc.invalidateQueries({ queryKey: getListMetersQueryKey() });
     qc.invalidateQueries({ queryKey: getGetOverviewQueryKey() });
     qc.invalidateQueries({ queryKey: getGetActivityQueryKey() });
-    if (id) qc.invalidateQueries({ queryKey: getGetMeterQueryKey(id) });
+    if (id) {
+      qc.invalidateQueries({ queryKey: getGetMeterQueryKey(id) });
+      qc.invalidateQueries({ queryKey: getGetMeterHistoryQueryKey(id) });
+    }
   };
 }
 
@@ -129,7 +132,7 @@ export function DeleteMeterDialog({ meter, onOpenChange, onDeleted }: { meter: M
         <AlertDialogHeader>
           <AlertDialogTitle className="font-display">Zähler „{meter?.name}“ entfernen?</AlertDialogTitle>
           <AlertDialogDescription>
-            Die Verbindung wird beendet. Bereits in Home Assistant angelegte Entitäten bleiben bestehen, bis sie dort entfernt werden.
+            Die Verbindung wird beendet und der lokal gespeicherte 48-Stunden-Messverlauf dieses Zählers unwiderruflich gelöscht. MQTT-Discovery-Einträge werden beim verbundenen Broker entfernt. Der originale EMU-Zählerstand und der bisherige Home-Assistant-Verlauf bleiben unverändert.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

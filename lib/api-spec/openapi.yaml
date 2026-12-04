@@ -84,6 +84,18 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Meter" }
+  /meters/{id}/history:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getMeterHistory
+      summary: Last 48 hours of power and interval consumption
+      responses:
+        "200":
+          description: Persisted 15-minute measurements with explicit gaps
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MeterHistory" }
   /overview:
     get:
       operationId: getOverview
@@ -157,6 +169,26 @@ paths:
                 $ref: "#/components/schemas/HealthStatus"
 components:
   schemas:
+    MeterHistory:
+      type: object
+      required: [meterId, demo, timezone, from, to, recordingSince, resolutionMinutes, points]
+      properties:
+        meterId: { type: string }
+        demo: { type: boolean }
+        timezone: { type: string }
+        from: { type: string }
+        to: { type: string }
+        recordingSince: { type: [string, "null"] }
+        resolutionMinutes: { type: integer }
+        points: { type: array, items: { $ref: "#/components/schemas/HistoryPoint" } }
+    HistoryPoint:
+      type: object
+      required: [time, powerW, energyKwh, partial]
+      properties:
+        time: { type: string }
+        powerW: { type: [number, "null"] }
+        energyKwh: { type: [number, "null"] }
+        partial: { type: boolean }
     MeterInput:
       type: object
       required: [name, host, port, unitId, interval, enabled, mqttEnabled]

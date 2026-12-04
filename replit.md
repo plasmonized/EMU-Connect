@@ -9,6 +9,7 @@ Deutschsprachige, ausschließlich lesende Modbus-TCP-Anbindung mehrerer EMU-Prof
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `node scripts/test-energy-accounting.mjs` — Rücksprünge, Neustarts und Kalenderverbräuche prüfen
+- `node scripts/test-meter-history.mjs` — 48h-Verlauf, Intervallverbrauch und Messlücken prüfen
 - `node scripts/package-homeassistant.mjs` — lokales HA-App-Paket unter `generated-artifacts/homeassistant/emu_connect` bauen
 
 ## Stack
@@ -42,6 +43,7 @@ Deutschsprachige, ausschließlich lesende Modbus-TCP-Anbindung mehrerer EMU-Prof
 - MQTT-Sensoren mit stabiler Geräteidentität, Verfügbarkeit und `total_increasing` für kWh.
 - Persistente Sicherung aller physischen kWh-Zähler gegen Rücksprünge bei Ausfall/Reconnect.
 - Tages-, Monats- und Jahresverbrauch pro Zähler; separater App-Verbrauchszähler mit bestätigtem Reset.
+- Persistentes 48h-Diagramm in den Zählerdetails: 15-Minuten-Mittelleistung und Bezugsverbrauch mit expliziten Datenlücken.
 - Vollständige Live-Prüfung benötigt die EMU-Geräte, einen MQTT-Broker und einen Supervisor im lokalen Netzwerk. Das HA-Paket ist experimentell.
 
 ## User preferences

@@ -5,6 +5,27 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export interface HistoryPoint {
+  time: string;
+  /** @nullable */
+  powerW: number | null;
+  /** @nullable */
+  energyKwh: number | null;
+  partial: boolean;
+}
+
+export interface MeterHistory {
+  meterId: string;
+  demo: boolean;
+  timezone: string;
+  from: string;
+  to: string;
+  /** @nullable */
+  recordingSince: string | null;
+  resolutionMinutes: number;
+  points: HistoryPoint[];
+}
+
 export interface MeterInput {
   /**
      * @minLength 1

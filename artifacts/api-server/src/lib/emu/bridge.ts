@@ -3,6 +3,7 @@ import { store, view, snapshots, activity, withPeriod, type StoredMeter, type Me
 import { configureMqtt, discoverMeter, publishMeter, stopMqtt } from "./mqtt";
 import { logger } from "../logger";
 import { accountEnergy, emptyPeriods } from "./energy-accounting";
+import { recordHistory } from "./history";
 
 const inflight = new Map<string, Promise<Meter>>();
 const nextPoll = new Map<string, number>();
@@ -36,6 +37,8 @@ export function poll(stored: StoredMeter): Promise<Meter> {
     if (store.meters().find(m => m.id === stored.id) !== stored) return view(stored);
     current = withPeriod(current, stored);
     snapshots.set(stored.id, current);
+    try { recordHistory(stored, current); }
+    catch (err) { logger.error({ err, meterId: stored.id }, "Messverlauf konnte nicht gespeichert werden"); }
     if (previous?.status !== current.status) {
       activity(current.status === "online" ? `${stored.name}: Modbus-Verbindung hergestellt.` : `${stored.name}: ${current.error}`, current.status === "online" ? "success" : "error");
     }

@@ -12,6 +12,7 @@ import { categoryLabel, errMsg, fmtDate, fmtNum } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { ConsumptionCounter } from "@/components/consumption-counter";
 import { EnergyPeriodsPanel } from "@/components/energy-periods";
+import { MeterHistoryPanel } from "@/components/meter-history";
 
 export default function MeterDetail() {
   const { id = "" } = useParams<{ id: string }>();
@@ -87,6 +88,7 @@ export default function MeterDetail() {
       )}
 
       {!m.demo && <EnergyPeriodsPanel meter={m} />}
+      <MeterHistoryPanel meterId={m.id} />
       <div className="grid gap-6 lg:grid-cols-[1fr_280px]">
         <Panel title={<>Messwerte <span className="ml-1 font-mono text-xs font-normal text-muted-foreground">{supported}/{m.readings.length} mit gültigen Daten</span></>}>
           <div className="mb-5 flex flex-col gap-3">

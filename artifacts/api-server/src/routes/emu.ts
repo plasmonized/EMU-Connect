@@ -2,13 +2,14 @@ import { Router, type IRouter } from "express";
 import {
   CreateMeterBody, UpdateMeterBody, UpdateMqttBody,
   GetMeterParams, ListMetersResponse, GetMeterResponse, GetOverviewResponse,
-  GetMqttResponse, ListRegistersResponse, GetActivityResponse,
+  GetMqttResponse, ListRegistersResponse, GetActivityResponse, GetMeterHistoryResponse,
 } from "@workspace/api-zod";
 import { store, view, activity, activities } from "../lib/emu/store";
 import { poll, resetMeter } from "../lib/emu/bridge";
 import { mqttStatus, replaceMqtt, discoverAll, removeDiscovery, publishMeter } from "../lib/emu/mqtt";
 import { registers } from "../lib/emu/registers";
 import { validateLanHost } from "../lib/emu/modbus";
+import { getHistory, deleteHistory } from "../lib/emu/history";
 
 const router: IRouter = Router();
 function find(id: string) {
@@ -35,6 +36,10 @@ router.get("/meters/:id", (req, res) => {
   const { id } = GetMeterParams.parse(req.params);
   res.json(GetMeterResponse.parse(view(find(id))));
 });
+router.get("/meters/:id/history", (req, res) => {
+  const { id } = GetMeterParams.parse(req.params);
+  res.json(GetMeterHistoryResponse.parse(getHistory(find(id))));
+});
 router.put("/meters/:id", async (req, res): Promise<void> => {
   const { id } = GetMeterParams.parse(req.params);
   const previous = find(id);
@@ -50,6 +55,7 @@ router.delete("/meters/:id", async (req, res): Promise<void> => {
   const { id } = GetMeterParams.parse(req.params);
   const meter = find(id);
   await removeDiscovery(meter);
+  deleteHistory(id);
   store.remove(id);
   resetMeter(id);
   activity(`${meter.name} entfernt.`);

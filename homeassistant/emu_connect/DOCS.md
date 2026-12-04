@@ -43,6 +43,28 @@ Ein späterer App-Reset verändert die Kalenderzähler nicht.
 
 Die lokale Rechenlogik ist mit `node scripts/test-energy-accounting.mjs` prüfbar.
 
+## Diagramm der letzten 48 Stunden
+
+Die Zählerdetails zeigen die mittlere Wirkleistung und den gemessenen
+Bezugsverbrauch je 15-Minuten-Intervall. Der Verbrauch wird ausschließlich
+aus Differenzen der abgesicherten Original-kWh-Zählerstände berechnet, nicht
+aus geschätzter Leistung oder dem manuell rücksetzbaren App-Zähler.
+
+Die Aufzeichnung beginnt beim ersten gültigen Messwert. Es gibt keinen
+nachträglichen Import aus Home Assistants Recorder und keine erfundene Historie.
+Fehlende/ungültige Messungen bleiben als Lücken sichtbar. Ein Verbrauch über
+eine längere Verbindungsunterbrechung wird nicht als Spitze beim Reconnect
+einem einzelnen Intervall zugeschrieben. An Randintervallen und bei
+unvollständiger Erfassung wird auf Teilintervalle hingewiesen.
+
+Der begrenzte Messverlauf liegt pro Zähler unter `/data/history/` und bleibt
+über App-Neustarts erhalten. Ein App-Verbrauchsreset löscht diesen Verlauf
+nicht. Beim Löschen eines Geräts wird auch dessen Messverlauf entfernt.
+Demo-Verläufe sind klar bezeichnet, synthetisch und strikt von realen
+Messaufzeichnungen und MQTT getrennt.
+
+Prüfung: `node scripts/test-meter-history.mjs`.
+
 Die Home-Assistant-Anbindung folgt den Mustern des vom Nutzer genannten
 [Blauberg-S21-Projekts](https://github.com/plasmonized/homeassistant_blauberg_s21_ui):
 Ingress auf Port 8099, MQTT-Service-Erkennung, MQTT Discovery und persistente

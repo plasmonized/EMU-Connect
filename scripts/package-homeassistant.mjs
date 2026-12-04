@@ -12,6 +12,7 @@ execFileSync("pnpm", ["--filter", "@workspace/emu-connect", "run", "build"], {
 execFileSync("pnpm", ["--filter", "@workspace/api-server", "run", "build"], { cwd: root, stdio: "inherit" });
 mkdirSync(destination, { recursive: true });
 cpSync(path.join(root, "homeassistant/emu_connect"), destination, { recursive: true });
+cpSync(path.join(root, "config.yaml"), path.join(destination, "config.yaml"));
 cpSync(path.join(root, "artifacts/api-server/dist"), path.join(destination, "dist"), { recursive: true });
 cpSync(path.join(root, "artifacts/emu-connect/dist/public"), path.join(destination, "public"), { recursive: true });
 console.info("Home Assistant App vorbereitet:", destination);

@@ -77,7 +77,25 @@ Home-Assistant-Supervisor sowie Messungen an echten EMU-Zählern und einem
 lokalen MQTT-Broker konnten in der Entwicklungsumgebung nicht geprüft werden.
 Dies ist noch keine auf Hardware bestätigte Veröffentlichung.
 
-## Paket erstellen und installieren
+## Direkt über das GitHub-Repository installieren
+
+Im Home-Assistant-App-Store unter **Repositories** diese Adresse hinzufügen:
+
+```text
+https://github.com/plasmonized/EMU-Connect
+```
+
+Danach den Store neu laden, **EMU Connect** installieren und starten.
+Home Assistant baut die App aus den Quellen; der erste Build benötigt
+Internetzugriff und kann einige Minuten dauern. Es müssen keine Dateien
+vorab gebaut oder manuell kopiert werden.
+
+Die Repository-Metadaten, die einzige App-Konfiguration und der Dockerfile
+für den Quellcodebuild liegen im Repository-Stammverzeichnis. Der
+Unterordner `homeassistant/emu_connect` enthält nur die Vorlagen für das
+optionale manuell erstellte Paket und diese Detaildokumentation.
+
+## Alternative: Paket manuell erstellen und installieren
 
 1. Im Projekt `pnpm install --frozen-lockfile` ausführen.
 2. `node scripts/package-homeassistant.mjs` ausführen.

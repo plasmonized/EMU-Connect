@@ -28,7 +28,8 @@ Deutschsprachige, ausschließlich lesende Modbus-TCP-Anbindung mehrerer EMU-Prof
 - `artifacts/api-server/src/lib/emu/`: Register, Modbus, Energieabrechnung, MQTT, Persistenz
 - `artifacts/api-server/src/routes/emu.ts`: HTTP-Schnittstellen
 - `lib/api-spec/openapi.yaml`: API-Vertrag; nach Änderungen Codegen ausführen
-- `homeassistant/emu_connect/`: App-Metadaten, Startskript und Installationsanleitung
+- `homeassistant/emu_connect/`: Vorlagen für manuelle Paketierung, Startskript und Detaildokumentation; keine zweite config.yaml anlegen.
+- `repository.yaml`, `config.yaml`, `Dockerfile`: direkt installierbares HA-Repository; einzige App-Konfiguration am Repository-Stamm für vollständigen Workspace-Buildkontext.
 
 ## Architecture decisions
 

@@ -1,4 +1,4 @@
-#!/usr/bin/with-contenv bashio
+#!/command/with-contenv bashio
 set -e
 
 # Adapted to read-only EMU meters from the user's Blauberg S21 app's

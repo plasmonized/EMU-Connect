@@ -61,23 +61,44 @@ nicht nachträglich auf Tage verteilt.
 
 ## Voraussetzungen
 
-- **Home Assistant OS mit Supervisor** für die Installation als lokale App.
+- **Home Assistant OS mit Supervisor** für die Installation als App.
 - EMU Professional mit TCP/IP-Modul im vom Home-Assistant-Host erreichbaren LAN.
 - Aktiviertes Modbus TCP; Standardport `502`, Standard-Unit-ID `1`.
 - MQTT-Broker und eingerichtete MQTT-Integration in Home Assistant.
-- Zum Erstellen des Pakets: **Node.js 24** und **pnpm 10** auf dem
-  Entwicklungsrechner.
+- Internetzugriff und ausreichend freier Speicher auf dem Home-Assistant-Host
+  für den ersten Build. Ein eigener Entwicklungsrechner wird nicht benötigt.
+- Nur für die optionale manuelle Paketierung: **Node.js 24** und **pnpm 10**.
 
 Die Implementierung basiert auf der EMU-Modbus-TCP-Spezifikation **V1.4 vom
 13.06.2024** und verwendet ausschließlich FC03 / Read Holding Registers.
 Andere EMU-Modelle sind nicht pauschal als kompatibel bestätigt.
 
-## Installation als lokale Home-Assistant-App
+## Installation direkt aus GitHub
 
-Dieses Repository enthält den Quellcode und ein Paketierungsskript. Es ist
-**noch kein direkt im App Store hinzufügbares Repository**.
+1. In Home Assistant **Einstellungen → Apps → App installieren** öffnen
+   (bei älteren Versionen **Add-ons → Add-on Store**).
+2. Im Menü oben rechts **Repositories** öffnen und folgende Adresse hinzufügen:
 
-### 1. Paket erstellen
+   ```text
+   https://github.com/plasmonized/EMU-Connect
+   ```
+
+3. Store neu laden, **EMU Connect** auswählen und installieren.
+4. Optional MQTT in den App-Optionen konfigurieren, die App starten und
+   **Weboberfläche öffnen** wählen.
+
+Home Assistant baut die App direkt aus dem Quellcode. Der erste Build benötigt
+Internetzugriff und kann einige Minuten dauern. Kein vorheriger lokaler Build,
+kein manuelles Kopieren und kein separates Container-Image erforderlich.
+
+`repository.yaml` beschreibt das Repository. Die einzige App-Konfiguration
+liegt zusammen mit dem Quellcode-Dockerfile im **Repository-Stammverzeichnis**.
+Home Assistant findet App-Konfigurationen auch dort; so steht beim Build das
+gesamte pnpm-Workspace zur Verfügung.
+
+## Alternative: manuell als lokale App installieren
+
+### 1. Paket auf dem Entwicklungsrechner erstellen
 
 Das Git-Repository klonen, in dessen Stammverzeichnis wechseln und ausführen:
 
@@ -108,7 +129,7 @@ Unterstützte Architekturen: `amd64` und `aarch64`.
 Der lokale Apps-Ordner `/addons` ist nicht der Home-Assistant-Konfigurationsordner.
 Bezeichnungen wie „App“ und „Add-on“ unterscheiden sich je nach HA-Version.
 
-### 3. Zähler und MQTT einrichten
+## Zähler und MQTT einrichten
 
 1. In der Oberfläche **Zähler anlegen** wählen.
 2. Namen, Standort und private IPv4-Adresse des Zählers eintragen.
@@ -200,7 +221,8 @@ node scripts/package-homeassistant.mjs
 | `artifacts/emu-connect/` | Deutschsprachige Weboberfläche |
 | `artifacts/api-server/` | API, Modbus, MQTT, Energieabrechnung und Persistenz |
 | `lib/api-spec/` | OpenAPI-Vertrag und Codegenerierung |
-| `homeassistant/emu_connect/` | App-Metadaten, Startskript und ausführliche Dokumentation |
+| `homeassistant/emu_connect/` | Vorlagen für die manuelle Paketierung, Startskript und Detaildokumentation |
+| `repository.yaml`, `config.yaml`, `Dockerfile` | Repository-Metadaten, App-Konfiguration und direkter Home-Assistant-Quellcodebuild |
 | `scripts/` | Paketierung und Prüfungen |
 
 Generierte Pakete und lokale Gerätedaten sind von Git ausgeschlossen.

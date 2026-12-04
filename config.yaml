@@ -2,6 +2,7 @@ name: "EMU Connect"
 version: "0.01"
 slug: emu_connect
 description: "Mehrere EMU Professional Energiezähler auslesen und als MQTT-Sensoren in Home Assistant bereitstellen"
+url: "https://github.com/plasmonized/EMU-Connect"
 arch:
   - aarch64
   - amd64

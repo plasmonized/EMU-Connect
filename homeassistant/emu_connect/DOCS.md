@@ -1,4 +1,4 @@
-# EMU Connect – lokale Home Assistant App
+# EMU Connect 0.01 – lokale Home Assistant App
 
 ## Umfang
 

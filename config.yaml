@@ -1,5 +1,6 @@
 name: "EMU Connect"
-version: "0.02"
+version: "0.04"
+image: "ghcr.io/plasmonized/emu-connect"
 slug: emu_connect
 description: "Mehrere EMU Professional Energiezähler auslesen und als MQTT-Sensoren in Home Assistant bereitstellen"
 url: "https://github.com/plasmonized/EMU-Connect"

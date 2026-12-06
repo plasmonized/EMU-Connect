@@ -1,6 +1,6 @@
 # EMU Connect
 
-**Version 0.03 vorbereitet · Experimentelle Home-Assistant-App**
+**Version 0.04 vorbereitet · Experimentelle Home-Assistant-App**
 
 EMU Connect verbindet mehrere **EMU-Professional-Dreiphasen-Energiezähler mit
 TCP/IP-Modul** über Modbus TCP mit Home Assistant. Eine deutschsprachige
@@ -85,8 +85,8 @@ Andere EMU-Modelle sind nicht pauschal als kompatibel bestätigt.
    ```
 
 3. Store neu laden, **EMU Connect** auswählen und installieren.
-4. Optional MQTT in den App-Optionen konfigurieren, die App starten und
-   **Weboberfläche öffnen** wählen.
+4. App starten, **Weboberfläche öffnen** wählen und unter **MQTT & Home Assistant**
+   Broker, Port, Benutzername und Passwort direkt einrichten.
 
 Nach der ersten erfolgreichen Image-Freigabe lädt Home Assistant ein fertiges
 Image für `amd64` oder `aarch64` von GHCR. Der lange lokale Quellcode-Build
@@ -129,7 +129,7 @@ generated-artifacts/homeassistant/emu_connect/
    gebaute Weboberfläche und keinen gebauten Server.
 2. Den App Store neu laden und **EMU Connect** unter den lokalen Apps
    installieren. Home Assistant baut das Paket auf dem Host.
-3. Optional MQTT-Zugangsdaten in den App-Optionen hinterlegen, falls kein
+3. Optional MQTT-Zugangsdaten in der Weboberfläche hinterlegen, falls kein
    MQTT-Service vom Supervisor bereitgestellt wird.
 4. App starten und **Weboberfläche öffnen** wählen.
 
@@ -149,9 +149,14 @@ Bezeichnungen wie „App“ und „Add-on“ unterscheiden sich je nach HA-Versi
    öffnen. Unterstützte Werte werden nach erfolgreicher Abfrage automatisch
    veröffentlicht.
 
-Es wird kein Home-Assistant-API-Token benötigt. MQTT-Zugangsdaten gehören
-ausschließlich in die App-Optionen bzw. die dafür vorgesehenen
-Umgebungsvariablen – niemals in dieses Repository.
+Es wird kein Home-Assistant-API-Token benötigt. MQTT wird vollständig unter
+**MQTT & Home Assistant** in der Weboberfläche eingerichtet, einschließlich
+Passwort. Ein leeres Passwortfeld erhält das hinterlegte Passwort; eine eigene
+Option entfernt es ausdrücklich. Es wird nie wieder an den Browser geliefert.
+Bestehende App-Optionen bleiben zur Ersteinrichtung kompatibel; nach dem
+Speichern sind die UI-Einstellungen maßgeblich. Das Passwort liegt mit
+Dateirechten `0600`, aber unverschlüsselt im App-Datenverzeichnis.
+Datensicherungen schützen; Zugangsdaten niemals in dieses Repository übernehmen.
 
 ## Verlauf und Speicherung
 
@@ -203,7 +208,7 @@ gelten die Recorder-Einstellungen von Home Assistant.
 Installation, Start und Messwerte echter EMU-Zähler wurden vom Nutzer bestätigt.
 Die Stabilität im tatsächlichen Netzwerk, insbesondere mit parallel laufendem
 zweitem Client, ist nach den Korrekturen noch zu bestätigen.
-Auch die vorbereitete Version 0.03 bleibt deshalb ausdrücklich experimentell.
+Auch die vorbereitete Version 0.04 bleibt deshalb ausdrücklich experimentell.
 Ihre tatsächlichen Architektur-Builds und Container-Starttests laufen erst
 nach der Übertragung zu GitHub.
 
@@ -251,14 +256,14 @@ Zusätzliche Bedien- und Implementierungsdetails stehen in
 
 ## Versionierung
 
-Die vorbereitete Programmversion lautet **0.03** und steht in [`VERSION`](VERSION).
+Die vorbereitete Programmversion lautet **0.04** und steht in [`VERSION`](VERSION).
 Weboberfläche und MQTT-Discovery-Ursprungsangabe führen diese Versionsnummer.
 Die technischen Programm-Pakete und der OpenAPI-Vertrag verwenden die
-entsprechende SemVer-Schreibweise **`0.0.3`**.
+entsprechende SemVer-Schreibweise **`0.0.4`**.
 
 Die Repository-`config.yaml` führt bewusst noch die zuletzt freigegebene
 Home-Assistant-Version **0.02**. Erst wenn beide Images öffentlich geprüft sind,
-aktualisiert die Pipeline diese Datei auf **0.03** und ergänzt `image`.
+aktualisiert die Pipeline diese Datei auf **0.04** und ergänzt `image`.
 Versionshinweise stehen in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Referenz und Abgrenzung

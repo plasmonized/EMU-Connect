@@ -9,8 +9,9 @@ import { calendarView, kwhToWh, whToKwh, type EnergyLedger } from "./energy-acco
 export type MeterInput = z.infer<typeof CreateMeterBody>;
 export type Meter = z.infer<typeof GetMeterResponse>;
 export type MqttInput = z.infer<typeof UpdateMqttBody>;
+export type MqttConfig = Omit<MqttInput, "password" | "clearPassword">;
 export type StoredMeter = MeterInput & { id: string; demo: boolean; baseline?: string; resetAt?: string };
-interface State { meters: StoredMeter[]; mqtt: MqttInput; discoveredIds?: string[]; energyLedgers?: Record<string, EnergyLedger> }
+interface State { meters: StoredMeter[]; mqtt: MqttConfig; mqttPassword?: string; discoveredIds?: string[]; energyLedgers?: Record<string, EnergyLedger> }
 const dir = process.env.EMU_DATA_DIR || path.resolve(process.cwd(), "data");
 export const dataDirectory = dir;
 const file = path.join(dir, "emu-config.json");
@@ -50,6 +51,8 @@ function persist() {
 export const store = {
   meters: () => state.meters,
   mqtt: () => state.mqtt,
+  // undefined means legacy startup credential; "" explicitly disables that fallback.
+  mqttPassword: () => state.mqttPassword ?? (process.env.EMU_MQTT_PASSWORD || ""),
   add(input: MeterInput) {
     const meter = { ...input, id: randomUUID(), demo: false };
     state.meters.push(meter);
@@ -95,7 +98,20 @@ export const store = {
       throw error;
     }
   },
-  setMqtt(input: MqttInput) { state.mqtt = input; persist(); },
+  setMqtt(input: MqttInput) {
+    const { password, clearPassword, ...config } = input;
+    if (clearPassword && password !== undefined) {
+      throw new Error("Neues Passwort und Passwort entfernen nicht gleichzeitig verwenden.");
+    }
+    const previous = state;
+    state = {
+      ...state, mqtt: config,
+      // Capture legacy credentials on first UI save so later option changes
+      // cannot unexpectedly replace the UI's saved authentication.
+      mqttPassword: clearPassword ? "" : password ?? store.mqttPassword(),
+    };
+    try { persist(); } catch (error) { state = previous; throw error; }
+  },
   discovered: () => state.discoveredIds || [],
   markDiscovered(id: string) {
     if (state.discoveredIds?.includes(id)) return;

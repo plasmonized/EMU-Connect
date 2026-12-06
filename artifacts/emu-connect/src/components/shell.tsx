@@ -23,7 +23,7 @@ function Logo() {
         <circle cx="15" cy="21" r="2.4" fill="hsl(40 40% 98%)" />
       </svg>
       <div className="leading-tight">
-        <div className="font-display text-base font-bold text-sidebar-accent-foreground">EMU Connect <span className="font-mono text-[10px] font-normal text-sidebar-foreground/60">v0.03</span></div>
+        <div className="font-display text-base font-bold text-sidebar-accent-foreground">EMU Connect <span className="font-mono text-[10px] font-normal text-sidebar-foreground/60">v0.04</span></div>
         <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-sidebar-foreground/60">Modbus TCP → MQTT</div>
       </div>
     </div>

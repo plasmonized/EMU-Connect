@@ -60,7 +60,7 @@ Deutschsprachige, ausschließlich lesende Modbus-TCP-Anbindung mehrerer EMU-Prof
 
 - EMU-Handbuch V1.4: Register 1-basiert, auf dem Draht minus 1; signed Big Endian, Minimalwert = nicht verfügbar.
 - Manuelle Geräte-/Brokeradressen: private IPv4. Automatisch vom Supervisor provisionierte MQTT-Hostnamen ebenfalls erlaubt.
-- Passwörter ausschließlich per `mqtt_password`-App-Option bzw. `EMU_MQTT_PASSWORD`, nie an die Weboberfläche ausgeben.
+- MQTT vollständig in der UI einrichten, einschließlich Passwort. Passwort nur schreibend entgegennehmen, nie in Antworten zurückgeben. Leer lassen erhält es, explizites Entfernen verhindert auch den alten Startoptions-Fallback. Lokal atomar mit Rechten `0600` speichern; Backups enthalten das unverschlüsselte Passwort.
 - Zeitbasis `EMU_TIME_ZONE` bzw. `TZ`, sonst `Europe/Berlin`.
 - Zähleridentität ist die interne ID, nicht die IP. IP-Wechsel darf keine Höchststände löschen; physische Ersatzgeräte neu anlegen.
 - Demo-Zähler nur in Entwicklung, nie als echte Verbindung oder MQTT-Quelle behandeln.

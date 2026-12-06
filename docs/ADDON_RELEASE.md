@@ -52,7 +52,7 @@ nicht. Ein normales Update genügt; keine Neuinstallation oder Datenlöschung.
    starten. Bereits veröffentlichte Versionen mit identischen Quellen werden
    wiederverwendet, nicht neu gebaut oder unter demselben Tag ersetzt.
 6. Nach dem erfolgreichen Freigabe-Commit den Store in Home Assistant
-   aktualisieren und das Update auf **0.03** installieren.
+   aktualisieren und das Update auf **0.04** installieren.
 7. Vor weiteren lokalen Änderungen den automatischen Freigabe-Commit aus
    GitHub übernehmen. Sonst könnte eine alte lokale `config.yaml` die
    freigegebene Konfiguration versehentlich wieder zurücksetzen.
@@ -67,8 +67,8 @@ Für die erste Umstellung gilt absichtlich:
 
 | Ort | Bedeutung | Vor der Freigabe |
 | --- | --- | --- |
-| `VERSION`, Oberfläche, MQTT-Ursprung | Vorbereitete Programmversion | `0.03` |
-| Root- und beide App-`package.json` | Entsprechende SemVer-Schreibweise | `0.0.3` |
+| `VERSION`, Oberfläche, MQTT-Ursprung | Vorbereitete Programmversion | `0.04` |
+| Root- und beide App-`package.json` | Entsprechende SemVer-Schreibweise | `0.0.4` |
 | `config.yaml` im Repository-Stamm | Zuletzt für Home Assistant freigegeben | `0.02`, noch ohne `image` |
 
 **Nicht vorab von Hand `image` oder die neue Version in `config.yaml`
@@ -132,6 +132,11 @@ Das manuelle Paket enthält seine eigene `config.yaml` mit der vorbereiteten
 Version, aber **ohne** `image`-Eintrag. Es baut deshalb weiterhin lokal und zieht
 nicht versehentlich das entfernte Image der zuletzt freigegebenen Version.
 `CHANGELOG.md` wird mitkopiert. Die Repository-Konfiguration bleibt unverändert.
+
+Der Starttest prüft außerdem MQTT-Einrichtung mit synthetischen Zugangsdaten:
+Setzen, Ersetzen, Erhalten bei leerem UI-Feld, explizites Entfernen,
+Übernahme bisheriger Startpasswörter, Neustart-Persistenz, Dateirechte `0600`
+und Antworten ohne Passwortwerte. Es wird kein echter Broker kontaktiert.
 
 Der lokale Starttest ersetzt nicht den Start innerhalb eines echten
 Home-Assistant-Supervisors. Die Container-Starttests für beide Architekturen

@@ -19,12 +19,14 @@ const slug = /^[a-zA-Z0-9_-]+$/;
 
 export default function Mqtt() {
   const mq = useGetMqtt({ query: { queryKey: getGetMqttQueryKey(), refetchInterval: 5000 } });
-  const update = useUpdateMqtt();
+  const update = useUpdateMqtt({ mutation: { gcTime: 0 } });
   const publish = usePublishDiscovery();
   const qc = useQueryClient();
   const { toast } = useToast();
   const [f, setF] = useState({ host: "", port: "1883", username: "", tls: false, enabled: true, discoveryPrefix: "homeassistant", topicPrefix: "emu_connect" });
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [password, setPassword] = useState("");
+  const [clearPassword, setClearPassword] = useState(false);
   const inited = useRef(false);
 
   useEffect(() => {
@@ -49,9 +51,20 @@ export default function Mqtt() {
     if (!slug.test(f.topicPrefix)) er.topicPrefix = "Nur Buchstaben, Ziffern, _ und -";
     setErrors(er);
     if (Object.keys(er).length) return;
-    update.mutate({ data: { ...f, host: f.host.trim(), username: f.username.trim(), port } }, {
-      onSuccess: (d: MqttStatus) => { qc.setQueryData(getGetMqttQueryKey(), d); refresh(); toast({ title: "MQTT-Einstellungen gespeichert" }); },
-      onError: (err) => toast({ variant: "destructive", title: "Speichern fehlgeschlagen", description: errMsg(err) }),
+    update.mutate({ data: {
+      ...f, host: f.host.trim(), username: f.username.trim(), port,
+      ...(clearPassword ? { clearPassword: true } : password ? { password } : {}),
+    } }, {
+      onSuccess: (d: MqttStatus) => {
+        // Do not retain the submitted credential in the mutation result/cache.
+        setPassword(""); setClearPassword(false); update.reset();
+        qc.setQueryData(getGetMqttQueryKey(), d); refresh();
+        toast({ title: "MQTT-Einstellungen gespeichert" });
+      },
+      onError: (err) => {
+        update.reset();
+        toast({ variant: "destructive", title: "Speichern fehlgeschlagen", description: errMsg(err) });
+      },
     });
   };
 
@@ -91,12 +104,23 @@ export default function Mqtt() {
               <div className="grid gap-4 sm:grid-cols-2">
                 {text("username", "Benutzername", "optional")}
                 <div className="space-y-1.5">
-                  <Label className="text-xs">Passwort</Label>
-                  <div data-testid="text-password-status" className="flex h-9 items-center gap-2 rounded-md border bg-muted/50 px-3 text-xs">
+                  <Label htmlFor="m-password" className="text-xs">Passwort</Label>
+                  <Input id="m-password" data-testid="input-mqtt-password" type="password"
+                    autoComplete="new-password" maxLength={1024} value={password}
+                    disabled={clearPassword || update.isPending}
+                    placeholder={d.passwordConfigured ? "Leer lassen = unverändert" : "Broker-Passwort"}
+                    onChange={(e) => setPassword(e.target.value)} />
+                  <div data-testid="text-password-status" className="flex items-center gap-2 text-xs text-muted-foreground">
                     <KeyRound className="h-3.5 w-3.5 text-muted-foreground" />
                     {d.passwordConfigured ? "lokal hinterlegt" : "nicht hinterlegt"}
                   </div>
-                  <p className="text-[11px] text-muted-foreground">Wird nicht im Browser eingegeben. HA-App: Option <code className="font-mono">mqtt_password</code>. Eigenständig: Umgebungsvariable <code className="font-mono">EMU_MQTT_PASSWORD</code>.</p>
+                  {d.passwordConfigured && <label className="flex items-center gap-2 text-xs">
+                    <input type="checkbox" data-testid="checkbox-mqtt-clear-password"
+                      checked={clearPassword} disabled={update.isPending}
+                      onChange={(e) => { setClearPassword(e.target.checked); setPassword(""); }} />
+                    Hinterlegtes Passwort entfernen
+                  </label>}
+                  <p className="text-[11px] text-muted-foreground">Leer lassen behält das Passwort. Ein neues Passwort wird nur gespeichert, nie zurückgegeben oder angezeigt.</p>
                 </div>
               </div>
               <label className="flex items-center justify-between gap-4 rounded-lg border p-3">
@@ -110,6 +134,12 @@ export default function Mqtt() {
               <div className="rounded-lg bg-muted/60 p-3 font-mono text-[11px] leading-relaxed text-muted-foreground">
                 {f.discoveryPrefix}/sensor/&lt;zähler&gt;/&lt;wert&gt;/config<br />{f.topicPrefix}/&lt;zähler&gt;/state
               </div>
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                Alle MQTT-Einstellungen werden hier eingerichtet und bleiben nach einem Neustart erhalten.
+                App-Optionen dienen nur noch als Startwerte bei der Ersteinrichtung.
+                Das Passwort liegt zugriffsgeschützt, aber nicht verschlüsselt im lokalen App-Datenverzeichnis.
+                Datensicherungen entsprechend schützen.
+              </p>
               <div className="flex justify-end"><Button data-testid="button-save-mqtt" type="submit" disabled={update.isPending}>{update.isPending ? "Speichere …" : "Speichern"}</Button></div>
             </form>
           </Panel>

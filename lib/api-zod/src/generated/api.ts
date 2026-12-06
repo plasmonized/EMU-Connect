@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * API specification
- * OpenAPI spec version: 0.0.3
+ * OpenAPI spec version: 0.0.4
  */
 import * as zod from 'zod';
 
@@ -440,6 +440,8 @@ export const updateMqttBodyPortMax = 65535;
 
 export const updateMqttBodyUsernameMax = 100;
 
+export const updateMqttBodyPasswordMax = 1024;
+
 export const updateMqttBodyDiscoveryPrefixRegExp = new RegExp('^[a-zA-Z0-9_-]+$');
 export const updateMqttBodyTopicPrefixRegExp = new RegExp('^[a-zA-Z0-9_-]+$');
 
@@ -448,6 +450,8 @@ export const UpdateMqttBody = zod.object({
   "host": zod.string().max(updateMqttBodyHostMax),
   "port": zod.int().min(1).max(updateMqttBodyPortMax),
   "username": zod.string().max(updateMqttBodyUsernameMax),
+  "password": zod.string().min(1).max(updateMqttBodyPasswordMax).optional().describe('Neues Passwort. Weglassen erhält das bisherige Passwort.'),
+  "clearPassword": zod.boolean().optional().describe('Hinterlegtes Passwort ausdrücklich entfernen. Nicht zusammen mit password senden.'),
   "tls": zod.boolean(),
   "enabled": zod.boolean(),
   "discoveryPrefix": zod.string().regex(updateMqttBodyDiscoveryPrefixRegExp),

@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * API specification
- * OpenAPI spec version: 0.0.3
+ * OpenAPI spec version: 0.0.4
  */
 
 export interface MqttInput {
@@ -16,6 +16,14 @@ export interface MqttInput {
   port: number;
   /** @maxLength 100 */
   username: string;
+  /**
+     * Neues Passwort. Weglassen erhält das bisherige Passwort.
+     * @minLength 1
+     * @maxLength 1024
+     */
+  password?: string;
+  /** Hinterlegtes Passwort ausdrücklich entfernen. Nicht zusammen mit password senden. */
+  clearPassword?: boolean;
   tls: boolean;
   enabled: boolean;
   /** @pattern ^[a-zA-Z0-9_-]+$ */

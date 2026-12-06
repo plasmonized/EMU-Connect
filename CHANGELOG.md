@@ -1,5 +1,22 @@
 # Änderungsübersicht
 
+## 0.04
+
+- MQTT lässt sich vollständig unter **MQTT & Home Assistant** einrichten,
+  einschließlich Passwort. Kein Wechsel in die Home-Assistant-App-Optionen nötig.
+- Broker, Port, Benutzername, TLS, Präfixe, Aktivierung und Passwort bleiben
+  lokal über Neustarts erhalten. In der Oberfläche gespeicherte Einstellungen
+  haben Vorrang vor Startoptionen.
+- Ein leeres Passwortfeld erhält das bisherige Passwort. Ein neues Passwort
+  ersetzt es; eine separate Option entfernt es ausdrücklich, ohne auf ein
+  altes Passwort aus den App-Optionen zurückzufallen.
+- Bestehende Startoptionen bleiben zur Kompatibilität nutzbar. Beim ersten
+  Speichern in der Oberfläche wird auch ein bisheriges Startpasswort lokal
+  übernommen, wenn kein neues eingegeben wird.
+- Passwortwerte werden nie über Lese- oder Speicherantworten zurückgegeben.
+  Die atomar gespeicherte App-Konfiguration hat Dateirechte `0600`.
+  Das Passwort ist nicht verschlüsselt; Datensicherungen müssen geschützt werden.
+
 ## 0.03
 
 ### Schnellere Installation und Updates

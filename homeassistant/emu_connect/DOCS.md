@@ -1,4 +1,4 @@
-# EMU Connect 0.03 – lokale Home Assistant App
+# EMU Connect 0.04 – lokale Home Assistant App
 
 ## Installation und Updates
 
@@ -6,7 +6,7 @@ Nach der ersten erfolgreichen Freigabe liefert das GitHub-Repository fertige
 Images für `amd64` und `aarch64`. Home Assistant lädt das passende Image,
 statt die App auf dem Host zu kompilieren. Beide Architekturen werden vor
 der Freigabe gebaut, gestartet und auf öffentlichen Abruf geprüft.
-Version 0.03 bleibt bis zu dieser Freigabe vorbereitet; die Repository-
+Version 0.04 bleibt bis zu dieser Freigabe vorbereitet; die Repository-
 Konfiguration bietet weiterhin die zuletzt freigegebene Version an.
 
 App-Identität, MQTT-Entitäten und `/data` bleiben erhalten. Keine
@@ -150,7 +150,8 @@ optionale manuell erstellte Paket und diese Detaildokumentation.
 6. Zähler mit jeweils eigener privater IPv4-Adresse anlegen; Standardport 502.
    Das Modul ignoriert laut EMU-Handbuch die Unit-ID. Standard 1 bleibt konfigurierbar.
 7. MQTT wird aus dem Supervisor-Service übernommen, wenn vorhanden.
-   Alternativ Broker-IP und Zugangsdaten in den App-Optionen konfigurieren.
+   Alternativ alle Brokerdaten einschließlich Passwort unter **MQTT & Home
+   Assistant** direkt in der Weboberfläche konfigurieren.
    MQTT-Passwörter niemals in Git oder im Chat hinterlegen.
 8. MQTT-Integration in Home Assistant aktivieren. Nach erfolgreichem Lesen
    werden unterstützte Sensoren per Discovery mit stabilen IDs veröffentlicht.
@@ -167,9 +168,12 @@ optionale manuell erstellte Paket und diese Detaildokumentation.
   Automatisch vom Supervisor gelieferte Broker-DNS-Namen sind ebenfalls erlaubt.
 - Zähler-/MQTT-Einstellungen liegen atomar geschrieben unter `/data/emu-config.json`.
   Es wird keine zusätzliche PostgreSQL-Installation benötigt.
-- In der UI gespeicherte MQTT-Brokereinstellungen haben nach der Ersteinrichtung
-  Vorrang vor den Startoptionen. Das Passwort bleibt ausschließlich in den
-  App-Optionen bzw. `EMU_MQTT_PASSWORD` und wird nicht an die Weboberfläche geliefert.
+- In der UI gespeicherte MQTT-Einstellungen einschließlich Passwort haben
+  Vorrang vor Startoptionen und bleiben nach Neustarts erhalten. Das Passwort
+  ist nur schreibbar und wird nie in Antworten an die Weboberfläche geliefert.
+  Leer lassen erhält es; eine separate Option entfernt es ausdrücklich.
+  Ein beim ersten UI-Speichern noch genutztes Startpasswort wird lokal übernommen.
+  Die Datei hat Rechte `0600`, ist aber nicht verschlüsselt; Backups schützen.
 - Bereits veröffentlichte Discovery-Einträge werden bei Zählerlöschung bzw.
   Konfigurationswechsel entfernt. Dazu muss der vorherige Broker erreichbar sein.
 - Demo-Zähler gibt es nur in der Entwicklungsansicht. Sie sind klar markiert,

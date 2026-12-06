@@ -1,4 +1,4 @@
-# EMU Connect 0.03
+# EMU Connect 0.04
 
 ## Installation über das Repository
 
@@ -14,8 +14,8 @@
    Nach der ersten Image-Freigabe lädt Home Assistant ein fertiges Image
    für die passende Architektur. Bis dahin baut der Host noch aus dem
    Quellcode; dies kann mehrere Minuten dauern.
-4. Bei Bedarf MQTT in den App-Optionen konfigurieren, App starten und die
-   Weboberfläche über Ingress öffnen.
+4. App starten und die Weboberfläche über Ingress öffnen. Unter **MQTT & Home
+   Assistant** alle Brokerdaten einschließlich Passwort eintragen und speichern.
 5. Zähler mit ihrer privaten IPv4-Adresse und Modbus-TCP-Port (Standard `502`)
    anlegen. Unterstützte Messwerte erscheinen nach erfolgreicher Abfrage
    über MQTT Discovery in Home Assistant.
@@ -23,12 +23,18 @@
 Es ist kein vorheriger Build auf einem Entwicklungsrechner und kein manuelles
 Kopieren nach `/addons` erforderlich. Unterstützt werden `amd64` und `aarch64`.
 
-Version 0.03 wird erst nach erfolgreichen GitHub-Builds und öffentlicher Prüfung
+Version 0.04 wird erst nach erfolgreichen GitHub-Builds und öffentlicher Prüfung
 beider Images angeboten. Bis dahin bleibt `config.yaml` auf 0.02.
 Die einmalige GitHub-/GHCR-Einrichtung und der Freigabeablauf stehen in
 [`docs/ADDON_RELEASE.md`](docs/ADDON_RELEASE.md). Versionshinweise:
 [`CHANGELOG.md`](CHANGELOG.md). Ein normales Update erhält `/data` und die
 Entitätskennungen; keine Neuinstallation erforderlich.
+
+Das Passwortfeld bleibt nach dem Speichern leer: Leer lassen erhält das
+hinterlegte Passwort. „Hinterlegtes Passwort entfernen“ löscht es ausdrücklich.
+Alle in der UI gespeicherten MQTT-Einstellungen überstehen einen Neustart.
+Die Datei unter `/data` hat Rechte `0600`, ist aber nicht verschlüsselt;
+Datensicherungen entsprechend schützen.
 
 Ausführliche Informationen zu Messwerten, monotonen kWh-Zählerständen,
 Kalenderverbrauch, App-Verbrauchsreset, 48h-Diagramm und Datensicherung stehen in

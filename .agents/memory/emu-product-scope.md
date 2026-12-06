@@ -35,3 +35,12 @@ same HA/MQTT work, but with ventilation control, which is not needed here.
 
 **How to apply:** Use it as the reference for Ingress, MQTT service discovery,
 MQTT entity discovery and persistent app configuration; omit ventilation control.
+
+The user wants all MQTT setup directly in the web UI, including credentials,
+instead of switching to Home Assistant app options.
+
+**Why:** The user explicitly said "lieber alles direkt in der ui machen" after
+having to enter connection settings twice across app options and the UI.
+
+**How to apply:** Keep MQTT setup in one UI flow. Do not require configuring the
+password elsewhere; protect stored credentials and never return them in reads.

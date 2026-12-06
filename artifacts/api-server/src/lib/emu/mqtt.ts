@@ -83,7 +83,7 @@ export async function discoverMeter(stored: StoredMeter) {
       availability_mode: "all",
       expire_after: Math.max(60, stored.interval * 3),
       device: { identifiers: [`emu_${meter.id}`], name: meter.name, manufacturer: "EMU Electronic AG", model: "Professional TCP/IP", suggested_area: meter.location || undefined },
-      origin: { name: "EMU Connect", sw_version: "0.03" },
+      origin: { name: "EMU Connect", sw_version: "0.04" },
       entity_category: reg.category === "Diagnose" || reg.category === "Min / Max" ? "diagnostic" : undefined,
       ...metadata(reg),
     });
@@ -128,7 +128,7 @@ export async function configureMqtt() {
   client = mqtt.connect({
     protocol: config.tls ? "mqtts" : "mqtt", host: config.host, port: config.port,
     username: config.username || undefined,
-    password: process.env.EMU_MQTT_PASSWORD || undefined,
+    password: store.mqttPassword() || undefined,
     clientId: "emu-connect-bridge",
     connectTimeout: 5000, reconnectPeriod: 10000,
     rejectUnauthorized: true,
@@ -157,9 +157,13 @@ export async function configureMqtt() {
   instance.on("offline", () => { if (instance === client) connected = false; });
 }
 export async function replaceMqtt(input: MqttInput) {
+  const { password, clearPassword, ...config } = input;
+  if (clearPassword && password !== undefined) {
+    throw new Error("Neues Passwort und Passwort entfernen nicht gleichzeitig verwenden.");
+  }
   if (input.enabled) validateBrokerHost(input.host);
   const old = store.mqtt();
-  if (old.enabled && JSON.stringify(input) !== JSON.stringify(old)) {
+  if (old.enabled && JSON.stringify(config) !== JSON.stringify(old)) {
     for (const meter of store.meters()) await removeDiscovery(meter, old);
     if (connected) await send(bridgeTopic(old), "offline");
   }
@@ -167,7 +171,7 @@ export async function replaceMqtt(input: MqttInput) {
   await configureMqtt();
 }
 export function mqttStatus() {
-  return { ...store.mqtt(), connected, error, passwordConfigured: !!process.env.EMU_MQTT_PASSWORD, publishedEntities: published.size };
+  return { ...store.mqtt(), connected, error, passwordConfigured: !!store.mqttPassword(), publishedEntities: published.size };
 }
 export async function stopMqtt() {
   if (connected) await send(bridgeTopic(), "offline");

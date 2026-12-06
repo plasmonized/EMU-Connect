@@ -1,6 +1,6 @@
 {
   "name": "workspace",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "license": "MIT",
   "scripts": {
     "test:addon-release": "python3 scripts/test-addon-release.py && node --test scripts/test-homeassistant-config.mjs",

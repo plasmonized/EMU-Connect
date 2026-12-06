@@ -1,6 +1,6 @@
 # EMU Connect
 
-**Version 0.04 vorbereitet · Experimentelle Home-Assistant-App**
+**Version 0.05 vorbereitet · Experimentelle Home-Assistant-App**
 
 EMU Connect verbindet mehrere **EMU-Professional-Dreiphasen-Energiezähler mit
 TCP/IP-Modul** über Modbus TCP mit Home Assistant. Eine deutschsprachige
@@ -206,9 +206,9 @@ gelten die Recorder-Einstellungen von Home Assistant.
 
 **Entwicklungsstand:** Build, Rechenlogik, API und Webvorschau wurden geprüft.
 Installation, Start und Messwerte echter EMU-Zähler wurden vom Nutzer bestätigt.
-Die Stabilität im tatsächlichen Netzwerk, insbesondere mit parallel laufendem
-zweitem Client, ist nach den Korrekturen noch zu bestätigen.
-Auch die vorbereitete Version 0.04 bleibt deshalb ausdrücklich experimentell.
+Die Stabilität mit den konkreten Geräten im tatsächlichen Netzwerk ist nach
+den aktuellen Modbus-Korrekturen noch zu bestätigen.
+Auch die vorbereitete Version 0.05 bleibt deshalb ausdrücklich experimentell.
 Ihre tatsächlichen Architektur-Builds und Container-Starttests laufen erst
 nach der Übertragung zu GitHub.
 
@@ -228,7 +228,7 @@ node scripts/test-energy-accounting.mjs
 node scripts/test-meter-history.mjs
 
 # FC03, TCP-Antworten, Geräteauslastung und Teilmessungen simuliert prüfen
-node scripts/test-modbus.mjs
+pnpm run test:modbus
 
 # Sichere Image-Freigabe und manuelle Paketkonfiguration
 pnpm run test:addon-release
@@ -256,14 +256,14 @@ Zusätzliche Bedien- und Implementierungsdetails stehen in
 
 ## Versionierung
 
-Die vorbereitete Programmversion lautet **0.04** und steht in [`VERSION`](VERSION).
+Die vorbereitete Programmversion lautet **0.05** und steht in [`VERSION`](VERSION).
 Weboberfläche und MQTT-Discovery-Ursprungsangabe führen diese Versionsnummer.
 Die technischen Programm-Pakete und der OpenAPI-Vertrag verwenden die
-entsprechende SemVer-Schreibweise **`0.0.4`**.
+entsprechende SemVer-Schreibweise **`0.0.5`**.
 
 Die Repository-`config.yaml` führt bewusst noch die zuletzt freigegebene
 Home-Assistant-Version **0.02**. Erst wenn beide Images öffentlich geprüft sind,
-aktualisiert die Pipeline diese Datei auf **0.04** und ergänzt `image`.
+aktualisiert die Pipeline diese Datei auf **0.05** und ergänzt `image`.
 Versionshinweise stehen in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Referenz und Abgrenzung

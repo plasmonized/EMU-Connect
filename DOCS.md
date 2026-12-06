@@ -1,4 +1,4 @@
-# EMU Connect 0.04
+# EMU Connect 0.05
 
 ## Installation über das Repository
 
@@ -23,7 +23,7 @@
 Es ist kein vorheriger Build auf einem Entwicklungsrechner und kein manuelles
 Kopieren nach `/addons` erforderlich. Unterstützt werden `amd64` und `aarch64`.
 
-Version 0.04 wird erst nach erfolgreichen GitHub-Builds und öffentlicher Prüfung
+Version 0.05 wird erst nach erfolgreichen GitHub-Builds und öffentlicher Prüfung
 beider Images angeboten. Bis dahin bleibt `config.yaml` auf 0.02.
 Die einmalige GitHub-/GHCR-Einrichtung und der Freigabeablauf stehen in
 [`docs/ADDON_RELEASE.md`](docs/ADDON_RELEASE.md). Versionshinweise:
@@ -44,5 +44,12 @@ Installation und Start in Home Assistant sowie das Lesen echter EMU-Zähler
 wurden vom Nutzer bestätigt. Die App ist weiterhin experimentell:
 Version 0.02 korrigiert zurückgesetzte Bearbeitungsfelder, fälschlich verworfene
 Verlaufsintervalle und verbessert die Behandlung von Modbus-Störungen.
-Die Stabilität mit den konkreten Geräten und parallelem zweiten Client
-muss nach dem Update im tatsächlichen Netzwerk beurteilt werden.
+Die Stabilität mit den konkreten Geräten muss nach dem Update im tatsächlichen
+Netzwerk beurteilt werden.
+
+Version 0.05 liest Gesamt-kWh und Gesamtleistung separat und verwendet
+höchstens 16 Wörter pro Block mit 150 ms Pause. Nach einem Transportfehler
+kann einmal pro Zählerabfrage der betroffene Block frisch verbunden wiederholt
+werden. Antwortbytes werden auch zwischen Anfragen gepuffert. Ungültige
+Antworten bleiben ungültig; sie werden nie zu Nullmessungen umgedeutet.
+Die neuen Simulationen ersetzen keine Bestätigung an den konkreten Geräten.

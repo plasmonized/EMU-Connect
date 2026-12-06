@@ -8,7 +8,7 @@ RUN pnpm install --frozen-lockfile
 RUN pnpm run typecheck \
     && node scripts/test-energy-accounting.mjs \
     && node scripts/test-meter-history.mjs \
-    && node scripts/test-modbus.mjs \
+    && pnpm run test:modbus \
     && node --test scripts/test-homeassistant-config.mjs \
     && node scripts/package-homeassistant.mjs
 

@@ -1,8 +1,9 @@
 {
   "name": "workspace",
-  "version": "0.0.4",
+  "version": "0.0.5",
   "license": "MIT",
   "scripts": {
+    "test:modbus": "node scripts/test-modbus.mjs && node scripts/test-modbus-framing.mjs",
     "test:addon-release": "python3 scripts/test-addon-release.py && node --test scripts/test-homeassistant-config.mjs",
     "preinstall": "sh -c 'rm -f package-lock.json yarn.lock; case \"$npm_config_user_agent\" in pnpm/*) ;; *) echo \"Use pnpm instead\" >&2; exit 1 ;; esac'",
     "build": "pnpm run typecheck && pnpm -r --if-present run build",

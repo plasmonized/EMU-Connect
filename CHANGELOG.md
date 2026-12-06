@@ -1,5 +1,46 @@
 # Änderungsübersicht
 
+## 0.05
+
+### Schonendere Modbus-Abfragen
+
+- Gesamtbezug und Gesamtleistung werden jeweils einzeln vor den Zusatzwerten
+  gelesen. Ein Fehler bei Systemzeit oder Tarifwerten verwirft dadurch nicht
+  denselben Leseblock wie die primären Messwerte.
+- Leseblöcke auf höchstens 16 Wörter statt bisher 100 begrenzt und die Pause
+  zwischen Anfragen auf 150 ms erhöht. Spannungen, Ströme, Leistungen und
+  Netzqualität werden vor weiteren Tarif- und Diagnosedaten abgefragt.
+- Bei ausdrücklich abgelehnter Registeranzahl werden Blöcke weiter aufgeteilt.
+  Zeitüberschreitungen werden nicht als „Register nicht unterstützt“ gespeichert.
+- Ein Transportfehler darf den betroffenen Block einmal mit einer frischen
+  Verbindung wiederholen. Dieses Budget gilt für die gesamte Zählerabfrage;
+  bestehende Verbindungen werden vor dem Neuversuch geschlossen.
+
+### TCP-Verarbeitung und Diagnose
+
+- Antwortbytes bleiben auch zwischen Anfragen gepuffert. Geteilte und
+  zusammengefasste Telegramme werden vollständig verarbeitet.
+- Vollständige zusätzliche Antworten der unmittelbar vorigen Transaktion
+  werden nicht als aktuelle Messwerte verwendet. Fremde Transaktionen,
+  unplausible Header und unvollständige Antworten werden weiterhin verworfen.
+- Fehler nennen Registerbereich, Wortanzahl und bei Headerfehlern den
+  MBAP-Header ohne Messwert-Nutzdaten. Dies erleichtert die Eingrenzung
+  verbleibender Geräte- oder Kompatibilitätsprobleme.
+- Das 30-Sekunden-Abfragebudget wird auch vor Pausen, Verbindungsaufbau und
+  Antwortwartezeiten berücksichtigt.
+
+### Prüfung und Kompatibilität
+
+- Neue TCP-Simulationen prüfen alle 16 Trennstellen einer Beispielantwort,
+  geteilte zusätzliche Antworten, Headerfehler, Teilantworten, Geräteschluss
+  und den Ausschluss paralleler Anfragen auf derselben Verbindung.
+- Ausschließlich FC03; keine Registerschreibzugriffe. kWh-Höchststände,
+  Kalenderverbräuche und persistente Daten bleiben unverändert.
+- Die Tests verwenden simulierte Geräte. Ob die beim Nutzer unter 0.02
+  gemeldeten Timeouts damit vollständig entfallen, ist noch nicht bestätigt.
+- Enthält auch die vorigen Verbesserungen für fertige Home-Assistant-Images
+  und die vollständige MQTT-Einrichtung in der Oberfläche.
+
 ## 0.04
 
 - MQTT lässt sich vollständig unter **MQTT & Home Assistant** einrichten,

@@ -10,7 +10,7 @@ Deutschsprachige, ausschließlich lesende Modbus-TCP-Anbindung mehrerer EMU-Prof
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `node scripts/test-energy-accounting.mjs` — Rücksprünge, Neustarts und Kalenderverbräuche prüfen
 - `node scripts/test-meter-history.mjs` — 48h-Verlauf, Intervallverbrauch und Messlücken prüfen
-- `node scripts/test-modbus.mjs` — FC03, TCP-Fragmentierung, Geräteauslastung, Register-Cache und Teilmessungen prüfen
+- `pnpm run test:modbus` — FC03, kleine Blöcke, TCP-Framing/Duplikate, Geräteauslastung, begrenzte Socket-Erholung, Register-Cache und Teilmessungen prüfen
 - `node scripts/package-homeassistant.mjs` — lokales HA-App-Paket unter `generated-artifacts/homeassistant/emu_connect` bauen
 - `pnpm run test:addon-release` — Freigabesicherung und manuelle Paketkonfiguration offline prüfen
 - `python3 scripts/addon-release.py metadata --repository plasmonized/EMU-Connect` — vorbereitete Image-Metadaten ohne Veröffentlichung prüfen
@@ -66,6 +66,7 @@ Deutschsprachige, ausschließlich lesende Modbus-TCP-Anbindung mehrerer EMU-Prof
 - Demo-Zähler nur in Entwicklung, nie als echte Verbindung oder MQTT-Quelle behandeln.
 - Bearbeitungsdialoge nur beim Öffnen/Gerätewechsel initialisieren, nie aus aktualisierten Polling-Objekten zurücksetzen.
 - Einzelne Ausfälle dürfen gültige 15-Minuten-Aggregate nicht verwerfen: Teilintervalle mit erfassten Anteilen anzeigen, fehlende Anteile nicht schätzen.
+- Modbus: Gesamtbezug/-leistung getrennt zuerst; maximal 16 Wörter und 150 ms Pause pro Anfrage. Dauerhafte TCP-Pufferung; ungültige Header nie durch willkürliches Resynchronisieren als kWh akzeptieren. Nur ein Transport-Neuversuch je Abfrage, kein neuer Unsupported-Cache-Eintrag bei Timeouts.
 - `VERSION` ist die vorbereitete Programmversion; Root-`config.yaml` bleibt auf der freigegebenen HA-Version. Nur die öffentlich geprüfte Freigabe darf dort `version`/`image` aktivieren. Anleitung: `docs/ADDON_RELEASE.md`.
 - Image-Versionstags nicht ersetzen. Bei geänderten Image-Quellen neue Programmversion vorbereiten; den automatischen Freigabe-Commit vor weiteren Änderungen synchronisieren.
 - Manuelle Pakete müssen die vorbereitete Version ohne `image`-Eintrag enthalten; sonst würde HA das entfernte Image statt des lokalen Pakets verwenden.

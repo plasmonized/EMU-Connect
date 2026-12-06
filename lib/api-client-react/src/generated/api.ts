@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * API specification
- * OpenAPI spec version: 0.0.4
+ * OpenAPI spec version: 0.0.5
  */
 import {
   useMutation,

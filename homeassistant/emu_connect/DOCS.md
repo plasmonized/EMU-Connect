@@ -1,4 +1,4 @@
-# EMU Connect 0.04 – lokale Home Assistant App
+# EMU Connect 0.05 – lokale Home Assistant App
 
 ## Installation und Updates
 
@@ -6,7 +6,7 @@ Nach der ersten erfolgreichen Freigabe liefert das GitHub-Repository fertige
 Images für `amd64` und `aarch64`. Home Assistant lädt das passende Image,
 statt die App auf dem Host zu kompilieren. Beide Architekturen werden vor
 der Freigabe gebaut, gestartet und auf öffentlichen Abruf geprüft.
-Version 0.04 bleibt bis zu dieser Freigabe vorbereitet; die Repository-
+Version 0.05 bleibt bis zu dieser Freigabe vorbereitet; die Repository-
 Konfiguration bietet weiterhin die zuletzt freigegebene Version an.
 
 App-Identität, MQTT-Entitäten und `/data` bleiben erhalten. Keine
@@ -18,6 +18,14 @@ Bei manueller Paketierung wird weiterhin lokal gebaut. Das erzeugte Paket
 verwendet die vorbereitete Version und enthält keinen entfernten Image-Verweis.
 
 ## Umfang
+
+Modbus liest Gesamtbezug und Gesamtleistung separat zuerst, weitere Werte
+in kleinen Blöcken von höchstens 16 Wörtern mit 150 ms Pause.
+Pro Abfrage gibt es höchstens einen Transport-Neuversuch mit frischer
+Verbindung. TCP-Teilantworten bleiben gepuffert; unplausible Antworten werden
+nicht als Messwerte verwendet. Headerfehler enthalten nun reine MBAP-
+Diagnosedaten, keine Messwert-Nutzdaten. Gesamtabfragebudget: 30 Sekunden.
+Die zusätzlichen Prüfungen laufen mit `pnpm run test:modbus` ohne echte Zähler.
 
 Mehrere **EMU Professional mit TCP/IP-Modul** auslesen. Grundlage:
 EMU Modbus TCP Spezifikation V1.4 vom 13.06.2024. Ausschließlich FC03

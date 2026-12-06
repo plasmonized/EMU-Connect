@@ -1,0 +1,52 @@
+# Änderungsübersicht
+
+## 0.02
+
+### Fehlerkorrekturen
+
+- **Zähler bearbeiten:** Automatische Messwertaktualisierungen überschreiben
+  keine ungespeicherten Eingaben mehr. Abbrechen verwirft den Entwurf;
+  erneutes Öffnen lädt die gespeicherten Einstellungen.
+- **48-Stunden-Verlauf:** Eine einzelne fehlgeschlagene Abfrage verwirft nicht
+  mehr das gesamte 15-Minuten-Intervall. Gültige Messungen bleiben sichtbar.
+  Unvollständige Intervalle werden als Teilintervalle gekennzeichnet und
+  enthalten nur die tatsächlich erfassten Anteile.
+- **Vorhandene Historie:** Bereits gespeicherte, bisher ausgeblendete gültige
+  Intervallanteile werden wieder angezeigt. Konfiguration und Verlaufsdateien
+  müssen dafür nicht gelöscht werden.
+- **Diagramm und mobile Ansicht:** Einzelne Leistungsmesspunkte bleiben auch
+  ohne durchgehende Kurve sichtbar. Überschriften, Legende und Zeitraum können
+  auf schmalen Bildschirmen umbrechen.
+
+### Modbus-Verbindungen
+
+- Gesamtbezug und Gesamtleistung werden zuerst gelesen.
+- Verbindungs- und Antworttimeout auf fünf Sekunden erhöht; begrenzte
+  Wiederholungen und kurze Pausen zwischen Anfragen ergänzt.
+- „Gerät beschäftigt“ wird begrenzt erneut abgefragt. Nicht unterstützte
+  Register werden vorübergehend gemerkt, um unnötige Anfragen zu vermeiden.
+- Scheitert eine spätere Teilabfrage, bleiben bereits gelesene gültige Werte
+  erhalten. Die Oberfläche weist auf die unvollständige Abfrage hin.
+- Fehlende Werte werden weiterhin nicht durch Null ersetzt. Der Schutz
+  physischer kWh-Zählerstände gegen Rücksprünge bleibt unverändert.
+
+### Hinweise zum Update
+
+- Ein reguläres Update erhält die vorhandene Konfiguration und Historie.
+  Eine Neuinstallation ist nicht erforderlich.
+- Die Korrekturen wurden mit Rechen-, Persistenz-, simulierten Modbus- und
+  gezielten Browserprüfungen getestet. Die Stabilität mit konkreten Geräten
+  und einem parallel laufenden zweiten Modbus-Client ist noch nicht bestätigt.
+
+## 0.01
+
+- Erste experimentelle Version von EMU Connect.
+- Mehrere EMU-Professional-Zähler über ausschließlich lesenden Modbus-TCP-Zugriff
+  verwalten und auslesen.
+- MQTT Discovery zur Bereitstellung der Messwerte als Home-Assistant-Entitäten.
+- Persistenter Schutz physischer kWh-Zählerstände gegen Rücksprünge.
+- Tages-, Monats- und Jahresverbrauch sowie separater, rücksetzbarer
+  App-Verbrauchszähler ohne Änderung des physischen Zählerstands.
+- Persistenter 48-Stunden-Verlauf für Leistung und Intervallverbrauch.
+- Installation über das GitHub-Repository, Home-Assistant-Ingress und
+  automatische MQTT-Service-Erkennung.

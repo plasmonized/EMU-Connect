@@ -1,6 +1,6 @@
 # EMU Connect
 
-**Version 0.02 · Experimentelle Home-Assistant-App**
+**Version 0.03 vorbereitet · Experimentelle Home-Assistant-App**
 
 EMU Connect verbindet mehrere **EMU-Professional-Dreiphasen-Energiezähler mit
 TCP/IP-Modul** über Modbus TCP mit Home Assistant. Eine deutschsprachige
@@ -66,7 +66,8 @@ nicht nachträglich auf Tage verteilt.
 - Aktiviertes Modbus TCP; Standardport `502`, Standard-Unit-ID `1`.
 - MQTT-Broker und eingerichtete MQTT-Integration in Home Assistant.
 - Internetzugriff und ausreichend freier Speicher auf dem Home-Assistant-Host
-  für den ersten Build. Ein eigener Entwicklungsrechner wird nicht benötigt.
+  für Download und Entpacken des Images. Bis zur ersten Image-Freigabe wird
+  noch lokal gebaut. Ein eigener Entwicklungsrechner wird nicht benötigt.
 - Nur für die optionale manuelle Paketierung: **Node.js 24** und **pnpm 10**.
 
 Die Implementierung basiert auf der EMU-Modbus-TCP-Spezifikation **V1.4 vom
@@ -87,14 +88,21 @@ Andere EMU-Modelle sind nicht pauschal als kompatibel bestätigt.
 4. Optional MQTT in den App-Optionen konfigurieren, die App starten und
    **Weboberfläche öffnen** wählen.
 
-Home Assistant baut die App direkt aus dem Quellcode. Der erste Build benötigt
-Internetzugriff und kann einige Minuten dauern. Kein vorheriger lokaler Build,
-kein manuelles Kopieren und kein separates Container-Image erforderlich.
+Nach der ersten erfolgreichen Image-Freigabe lädt Home Assistant ein fertiges
+Image für `amd64` oder `aarch64` von GHCR. Der lange lokale Quellcode-Build
+entfällt. Bis dahin bleibt der bisherige Buildweg aktiv und kann mehrere
+Minuten dauern. Kein manuelles Kopieren oder eigener Entwicklungsrechner nötig.
+
+Die Einrichtung der GitHub-Pipeline, das einmalige öffentliche Container-Paket
+und die sichere Freigabe neuer Versionen sind in
+[`docs/ADDON_RELEASE.md`](docs/ADDON_RELEASE.md) beschrieben.
+Die Änderungen veröffentlichen selbst noch keine Images.
 
 `repository.yaml` beschreibt das Repository. Die einzige App-Konfiguration
 liegt zusammen mit dem Quellcode-Dockerfile im **Repository-Stammverzeichnis**.
-Home Assistant findet App-Konfigurationen auch dort; so steht beim Build das
-gesamte pnpm-Workspace zur Verfügung.
+Home Assistant findet App-Konfigurationen auch dort. Beim GitHub-Build steht so
+der gesamte pnpm-Workspace zur Verfügung; der Freigabe-Commit ergänzt erst
+nach erfolgreicher Prüfung den Verweis auf das fertige Image.
 
 ## Alternative: manuell als lokale App installieren
 
@@ -195,7 +203,9 @@ gelten die Recorder-Einstellungen von Home Assistant.
 Installation, Start und Messwerte echter EMU-Zähler wurden vom Nutzer bestätigt.
 Die Stabilität im tatsächlichen Netzwerk, insbesondere mit parallel laufendem
 zweitem Client, ist nach den Korrekturen noch zu bestätigen.
-Version 0.02 bleibt deshalb ausdrücklich experimentell.
+Auch die vorbereitete Version 0.03 bleibt deshalb ausdrücklich experimentell.
+Ihre tatsächlichen Architektur-Builds und Container-Starttests laufen erst
+nach der Übertragung zu GitHub.
 
 ## Entwicklung und Prüfungen
 
@@ -215,6 +225,9 @@ node scripts/test-meter-history.mjs
 # FC03, TCP-Antworten, Geräteauslastung und Teilmessungen simuliert prüfen
 node scripts/test-modbus.mjs
 
+# Sichere Image-Freigabe und manuelle Paketkonfiguration
+pnpm run test:addon-release
+
 # Nach Änderungen am OpenAPI-Vertrag
 pnpm --filter @workspace/api-spec run codegen
 
@@ -228,7 +241,8 @@ node scripts/package-homeassistant.mjs
 | `artifacts/api-server/` | API, Modbus, MQTT, Energieabrechnung und Persistenz |
 | `lib/api-spec/` | OpenAPI-Vertrag und Codegenerierung |
 | `homeassistant/emu_connect/` | Vorlagen für die manuelle Paketierung, Startskript und Detaildokumentation |
-| `repository.yaml`, `config.yaml`, `Dockerfile` | Repository-Metadaten, App-Konfiguration und direkter Home-Assistant-Quellcodebuild |
+| `repository.yaml`, `config.yaml`, `Dockerfile` | Repository-Metadaten, freigegebene App-Konfiguration und Image-Build |
+| `.github/workflows/addon-images.yml` | Architektur-Builds, Starttests und geprüfte Image-Freigabe |
 | `scripts/` | Paketierung und Prüfungen |
 
 Generierte Pakete und lokale Gerätedaten sind von Git ausgeschlossen.
@@ -237,10 +251,15 @@ Zusätzliche Bedien- und Implementierungsdetails stehen in
 
 ## Versionierung
 
-Die Programmversion lautet **0.02** und steht in [`VERSION`](VERSION).
-Weboberfläche, Home-Assistant-App und MQTT-Discovery-Ursprungsangabe führen
-diese Versionsnummer. Die technischen Node-Pakete und der OpenAPI-Vertrag
-verwenden die entsprechende SemVer-Schreibweise **`0.0.2`**.
+Die vorbereitete Programmversion lautet **0.03** und steht in [`VERSION`](VERSION).
+Weboberfläche und MQTT-Discovery-Ursprungsangabe führen diese Versionsnummer.
+Die technischen Programm-Pakete und der OpenAPI-Vertrag verwenden die
+entsprechende SemVer-Schreibweise **`0.0.3`**.
+
+Die Repository-`config.yaml` führt bewusst noch die zuletzt freigegebene
+Home-Assistant-Version **0.02**. Erst wenn beide Images öffentlich geprüft sind,
+aktualisiert die Pipeline diese Datei auf **0.03** und ergänzt `image`.
+Versionshinweise stehen in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Referenz und Abgrenzung
 

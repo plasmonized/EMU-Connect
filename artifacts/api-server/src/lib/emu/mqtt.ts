@@ -83,7 +83,7 @@ export async function discoverMeter(stored: StoredMeter) {
       availability_mode: "all",
       expire_after: Math.max(60, stored.interval * 3),
       device: { identifiers: [`emu_${meter.id}`], name: meter.name, manufacturer: "EMU Electronic AG", model: "Professional TCP/IP", suggested_area: meter.location || undefined },
-      origin: { name: "EMU Connect", sw_version: "0.02" },
+      origin: { name: "EMU Connect", sw_version: "0.03" },
       entity_category: reg.category === "Diagnose" || reg.category === "Min / Max" ? "diagnostic" : undefined,
       ...metadata(reg),
     });

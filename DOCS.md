@@ -1,4 +1,4 @@
-# EMU Connect 0.02
+# EMU Connect 0.03
 
 ## Installation über das Repository
 
@@ -11,9 +11,9 @@
    ```
 
 3. Den Store gegebenenfalls neu laden, **EMU Connect** öffnen und installieren.
-   Home Assistant baut Server und Weboberfläche aus dem Quellcode. Dafür
-   benötigt der Host Internetzugriff und ausreichend freien Speicher; der
-   erste Build kann einige Minuten dauern.
+   Nach der ersten Image-Freigabe lädt Home Assistant ein fertiges Image
+   für die passende Architektur. Bis dahin baut der Host noch aus dem
+   Quellcode; dies kann mehrere Minuten dauern.
 4. Bei Bedarf MQTT in den App-Optionen konfigurieren, App starten und die
    Weboberfläche über Ingress öffnen.
 5. Zähler mit ihrer privaten IPv4-Adresse und Modbus-TCP-Port (Standard `502`)
@@ -22,6 +22,13 @@
 
 Es ist kein vorheriger Build auf einem Entwicklungsrechner und kein manuelles
 Kopieren nach `/addons` erforderlich. Unterstützt werden `amd64` und `aarch64`.
+
+Version 0.03 wird erst nach erfolgreichen GitHub-Builds und öffentlicher Prüfung
+beider Images angeboten. Bis dahin bleibt `config.yaml` auf 0.02.
+Die einmalige GitHub-/GHCR-Einrichtung und der Freigabeablauf stehen in
+[`docs/ADDON_RELEASE.md`](docs/ADDON_RELEASE.md). Versionshinweise:
+[`CHANGELOG.md`](CHANGELOG.md). Ein normales Update erhält `/data` und die
+Entitätskennungen; keine Neuinstallation erforderlich.
 
 Ausführliche Informationen zu Messwerten, monotonen kWh-Zählerständen,
 Kalenderverbrauch, App-Verbrauchsreset, 48h-Diagramm und Datensicherung stehen in

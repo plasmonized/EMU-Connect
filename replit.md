@@ -12,6 +12,8 @@ Deutschsprachige, ausschließlich lesende Modbus-TCP-Anbindung mehrerer EMU-Prof
 - `node scripts/test-meter-history.mjs` — 48h-Verlauf, Intervallverbrauch und Messlücken prüfen
 - `node scripts/test-modbus.mjs` — FC03, TCP-Fragmentierung, Geräteauslastung, Register-Cache und Teilmessungen prüfen
 - `node scripts/package-homeassistant.mjs` — lokales HA-App-Paket unter `generated-artifacts/homeassistant/emu_connect` bauen
+- `pnpm run test:addon-release` — Freigabesicherung und manuelle Paketkonfiguration offline prüfen
+- `python3 scripts/addon-release.py metadata --repository plasmonized/EMU-Connect` — vorbereitete Image-Metadaten ohne Veröffentlichung prüfen
 
 ## Stack
 
@@ -64,6 +66,9 @@ Deutschsprachige, ausschließlich lesende Modbus-TCP-Anbindung mehrerer EMU-Prof
 - Demo-Zähler nur in Entwicklung, nie als echte Verbindung oder MQTT-Quelle behandeln.
 - Bearbeitungsdialoge nur beim Öffnen/Gerätewechsel initialisieren, nie aus aktualisierten Polling-Objekten zurücksetzen.
 - Einzelne Ausfälle dürfen gültige 15-Minuten-Aggregate nicht verwerfen: Teilintervalle mit erfassten Anteilen anzeigen, fehlende Anteile nicht schätzen.
+- `VERSION` ist die vorbereitete Programmversion; Root-`config.yaml` bleibt auf der freigegebenen HA-Version. Nur die öffentlich geprüfte Freigabe darf dort `version`/`image` aktivieren. Anleitung: `docs/ADDON_RELEASE.md`.
+- Image-Versionstags nicht ersetzen. Bei geänderten Image-Quellen neue Programmversion vorbereiten; den automatischen Freigabe-Commit vor weiteren Änderungen synchronisieren.
+- Manuelle Pakete müssen die vorbereitete Version ohne `image`-Eintrag enthalten; sonst würde HA das entfernte Image statt des lokalen Pakets verwenden.
 
 ## Pointers
 

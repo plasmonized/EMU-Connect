@@ -1,5 +1,32 @@
 # Änderungsübersicht
 
+## 0.03
+
+### Schnellere Installation und Updates
+
+- GitHub Actions baut vorgefertigte Images für `amd64` und `aarch64` auf
+  nativen Runnern. Nach der Freigabe lädt Home Assistant nur noch das
+  passende Image, statt Server und Weboberfläche selbst zu kompilieren.
+- Jede Architektur durchläuft Rechen-, Persistenz-, Modbus- und
+  Paketprüfungen sowie einen isolierten Starttest mit API, Webdateien und
+  Ingress-Zugriffsschutz.
+- Eine Version wird erst in `config.yaml` freigeschaltet, wenn beide Images
+  gebaut und ohne Anmeldung mit korrekten Plattform- und Versionsangaben
+  abrufbar sind. Bereits veröffentlichte Versionstags werden nicht ersetzt.
+- `CHANGELOG.md` wird im Repository und im manuellen App-Paket mitgeliefert.
+- Manuelle lokale Pakete bleiben möglich: Sie verwenden die vorbereitete
+  Programmversion und enthalten keinen Verweis auf das entfernte Image.
+
+### Hinweise zur Umstellung
+
+- App-Identität, MQTT-Entitäten und persistente Daten unter `/data` bleiben
+  unverändert. Eine Neuinstallation ist nicht nötig.
+- Der erste GitHub-Build benötigt ein öffentliches GHCR-Container-Paket und
+  passende Workflow-Berechtigungen. Bis zur erfolgreichen Freigabe bleibt
+  die bisherige Home-Assistant-Version aktiv.
+- Es wurden hier keine Images veröffentlicht. Die tatsächlichen
+  Architektur-Builds und Container-Starttests laufen erst auf GitHub.
+
 ## 0.02
 
 ### Fehlerkorrekturen

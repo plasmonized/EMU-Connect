@@ -1,4 +1,21 @@
-# EMU Connect 0.02 – lokale Home Assistant App
+# EMU Connect 0.03 – lokale Home Assistant App
+
+## Installation und Updates
+
+Nach der ersten erfolgreichen Freigabe liefert das GitHub-Repository fertige
+Images für `amd64` und `aarch64`. Home Assistant lädt das passende Image,
+statt die App auf dem Host zu kompilieren. Beide Architekturen werden vor
+der Freigabe gebaut, gestartet und auf öffentlichen Abruf geprüft.
+Version 0.03 bleibt bis zu dieser Freigabe vorbereitet; die Repository-
+Konfiguration bietet weiterhin die zuletzt freigegebene Version an.
+
+App-Identität, MQTT-Entitäten und `/data` bleiben erhalten. Keine
+Neuinstallation erforderlich. Die Versionshinweise stehen in `CHANGELOG.md`.
+Die einmalige GHCR-Einrichtung ist im Repository unter
+`docs/ADDON_RELEASE.md` beschrieben.
+
+Bei manueller Paketierung wird weiterhin lokal gebaut. Das erzeugte Paket
+verwendet die vorbereitete Version und enthält keinen entfernten Image-Verweis.
 
 ## Umfang
 

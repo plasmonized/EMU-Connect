@@ -13,8 +13,8 @@ function val(v: EnergyPeriod["value"]): string | null {
 function Cell({ label, p, i }: { label: string; p: EnergyPeriod; i: number }) {
   const v = val(p.value);
   return (
-    <div data-testid={`energy-${label}`} style={{ animationDelay: `${i * 60}ms` }} className="rise px-4 py-3.5">
-      <div className="flex items-center justify-between gap-2">
+    <div data-testid={`energy-${label}`} style={{ animationDelay: `${i * 60}ms` }} className="rise min-w-0 px-4 py-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">{label}</span>
         {p.partial && (
           <span title="Erfassung begann nach Beginn des Zeitraums oder enthält Lücken" className="rounded-full border border-[hsl(44_70%_75%)] bg-[hsl(44_90%_92%)] px-1.5 py-px text-[10px] font-medium text-[hsl(38_80%_28%)]">Teilzeitraum</span>

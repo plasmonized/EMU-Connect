@@ -10,6 +10,7 @@ Deutschsprachige, ausschließlich lesende Modbus-TCP-Anbindung mehrerer EMU-Prof
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `node scripts/test-energy-accounting.mjs` — Rücksprünge, Neustarts und Kalenderverbräuche prüfen
 - `node scripts/test-meter-history.mjs` — 48h-Verlauf, Intervallverbrauch und Messlücken prüfen
+- `node scripts/test-modbus.mjs` — FC03, TCP-Fragmentierung, Geräteauslastung, Register-Cache und Teilmessungen prüfen
 - `node scripts/package-homeassistant.mjs` — lokales HA-App-Paket unter `generated-artifacts/homeassistant/emu_connect` bauen
 
 ## Stack
@@ -61,6 +62,8 @@ Deutschsprachige, ausschließlich lesende Modbus-TCP-Anbindung mehrerer EMU-Prof
 - Zeitbasis `EMU_TIME_ZONE` bzw. `TZ`, sonst `Europe/Berlin`.
 - Zähleridentität ist die interne ID, nicht die IP. IP-Wechsel darf keine Höchststände löschen; physische Ersatzgeräte neu anlegen.
 - Demo-Zähler nur in Entwicklung, nie als echte Verbindung oder MQTT-Quelle behandeln.
+- Bearbeitungsdialoge nur beim Öffnen/Gerätewechsel initialisieren, nie aus aktualisierten Polling-Objekten zurücksetzen.
+- Einzelne Ausfälle dürfen gültige 15-Minuten-Aggregate nicht verwerfen: Teilintervalle mit erfassten Anteilen anzeigen, fehlende Anteile nicht schätzen.
 
 ## Pointers
 

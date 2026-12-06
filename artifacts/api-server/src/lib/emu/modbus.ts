@@ -1,5 +1,6 @@
 import { Socket, isIP } from "node:net";
 import { registers, decode, type Register } from "./registers";
+import { setTimeout as delay } from "node:timers/promises";
 
 // Restrict an unauthenticated local bridge to private LAN addresses, not arbitrary
 // internet/loopback/metadata hosts. Hostnames and IPv6 require explicit future support.
@@ -10,24 +11,34 @@ export function validateLanHost(host: string) {
     throw new Error("Nur private LAN-Adressen (10.x, 172.16–31.x, 192.168.x) sind erlaubt.");
 }
 
-class ModbusConnection {
+export class ModbusConnection {
   private socket = new Socket();
   private transaction = 0;
+  constructor(private timeout = 5000) {
+    this.socket.setNoDelay(true);
+    // A peer can close/reset between two requests, too.
+    this.socket.on("error", () => {});
+  }
   async open(host: string, port: number) {
     await new Promise<void>((resolve, reject) => {
-      const timer = setTimeout(() => { this.socket.destroy(); reject(new Error("Verbindungsaufbau abgebrochen (3 s). Läuft die App im selben LAN?")); }, 3000);
-      const fail = (err: Error) => { clearTimeout(timer); reject(err); };
-      this.socket.once("error", fail);
-      this.socket.connect(port, host, () => {
+      const cleanup = () => {
         clearTimeout(timer);
-        this.socket.removeListener("error", fail);
-        // Avoid unhandled errors between requests; request listener handles errors.
-        this.socket.on("error", () => {});
-        resolve();
-      });
+        this.socket.off("error", fail);
+        this.socket.off("close", closed);
+        this.socket.off("connect", connected);
+      };
+      const fail = (err: Error) => { cleanup(); this.socket.destroy(); reject(err); };
+      const closed = () => fail(new Error("TCP-Modul hat den Verbindungsaufbau beendet."));
+      const connected = () => { cleanup(); resolve(); };
+      const timer = setTimeout(() => fail(new Error(`Verbindungsaufbau abgebrochen (${this.timeout / 1000} s). TCP-Modul möglicherweise ausgelastet; Netzwerk und weitere Clients prüfen.`)), this.timeout);
+      this.socket.once("error", fail);
+      this.socket.once("close", closed);
+      this.socket.once("connect", connected);
+      this.socket.connect(port, host);
     });
   }
   read(address: number, words: number, unitId: number): Promise<Buffer> {
+    if (this.socket.destroyed) return Promise.reject(new Error("TCP-Verbindung wurde vom Zähler beendet."));
     const transaction = ++this.transaction;
     const packet = Buffer.alloc(12);
     packet.writeUInt16BE(transaction, 0);
@@ -46,7 +57,7 @@ class ModbusConnection {
       };
       const fail = (error: Error) => { cleanup(); this.socket.destroy(); reject(error); };
       const closed = () => fail(new Error("Zähler hat die Verbindung geschlossen."));
-      const timer = setTimeout(() => fail(new Error("Modbus-Antwortzeit überschritten (3 s).")), 3000);
+      const timer = setTimeout(() => fail(new Error(`Modbus-Antwortzeit überschritten (${this.timeout / 1000} s).`)), this.timeout);
       const receive = (chunk: Buffer) => {
         buffer = Buffer.concat([buffer, chunk]);
         if (buffer.length < 7) return;
@@ -79,37 +90,93 @@ class ModbusConnection {
 
 export async function readMeter(config: { host: string; port: number; unitId: number }) {
   validateLanHost(config.host);
-  const connection = new ModbusConnection();
-  const readings: { key: string; name: string; address: number; unit: string; category: string; value: number | string | null }[] = [];
-  const deadline = Date.now() + 20000;
-  try {
-    await connection.open(config.host, config.port);
-    // Read only contiguous documented registers, up to 100 words per request.
-    const groups: Register[][] = [];
-    for (const reg of registers) {
-      const group = groups[groups.length - 1];
-      const last = group?.[group.length - 1];
-      if (group && last && last.address + last.words === reg.address && reg.address + reg.words - group[0]!.address <= 100)
-        group.push(reg);
-      else groups.push([reg]);
-    }
-    async function readGroup(group: Register[]) {
-      if (Date.now() > deadline) throw new Error("Gesamtabfrage überschreitet 20 Sekunden.");
-      const first = group[0]!, last = group[group.length - 1]!;
-      try {
-        const data = await connection.read(first.address, last.address + last.words - first.address, config.unitId);
-        for (const reg of group)
-          readings.push({ ...reg, value: decode(data.subarray((reg.address - first.address) * 2, (reg.address - first.address + reg.words) * 2), reg) });
-      } catch (error) {
-        if ((error as { modbusCode?: number }).modbusCode === 2) {
-          if (group.length > 1) {
-            for (const reg of group) await readGroup([reg]);
-          } else readings.push({ ...first, value: null });
-        } else throw error;
+  const key = `${config.host}:${config.port}:${config.unitId}`;
+  let unsupported = unsupportedByEndpoint.get(key);
+  if (!unsupported) {
+    if (unsupportedByEndpoint.size >= 128) unsupportedByEndpoint.delete(unsupportedByEndpoint.keys().next().value!);
+    unsupported = new Map<number, number>();
+    unsupportedByEndpoint.set(key, unsupported);
+  }
+  const deadline = Date.now() + 30000;
+  for (let attempt = 0; ; attempt++) {
+    const connection = new ModbusConnection();
+    try {
+      await connection.open(config.host, config.port);
+      return await readRegisters(connection, config.unitId, unsupported, deadline);
+    } catch (error) {
+      // One bounded retry with a new socket; never run competing own requests.
+      if (attempt >= 1 || Date.now() + 5500 >= deadline) throw error;
+      connection.close();
+      await delay(350 + Math.floor(Math.random() * 250));
+    } finally { connection.close(); }
+  }
+}
+
+const unsupportedByEndpoint = new Map<string, Map<number, number>>();
+type Reading = Register & { value: number | string | null };
+/** Kept independent of sockets so busy devices and partial reads are testable. */
+export async function readRegisters(
+  connection: Pick<ModbusConnection, "read">, unitId: number,
+  unsupported = new Map<number, number>(), deadline = Date.now() + 30000,
+  wait: (ms: number) => Promise<unknown> = delay,
+) {
+  const readings = new Map<string, Reading>();
+  const groups: Register[][] = [];
+  for (const reg of registers) {
+    if ((unsupported.get(reg.address) || 0) > Date.now()) continue;
+    const group = groups[groups.length - 1];
+    const last = group?.[group.length - 1];
+    if (group && last && last.address + last.words === reg.address && reg.address + reg.words - group[0]!.address <= 100)
+      group.push(reg);
+    else groups.push([reg]);
+  }
+  const priority = (group: Register[]) => group.some(r => r.key === "energy_import") ? 0 : group.some(r => r.key === "power") ? 1 : 2;
+  groups.sort((a, b) => priority(a) - priority(b));
+  let requests = 0;
+  let activeRegister = 0;
+  async function request(address: number, words: number) {
+    activeRegister = address;
+    for (let attempt = 0; ; attempt++) {
+      if (Date.now() >= deadline) throw new Error("Gesamtabfrage überschreitet 30 Sekunden.");
+      if (requests++) await wait(75);
+      try { return await connection.read(address, words, unitId); }
+      catch (error) {
+        if ((error as { modbusCode?: number }).modbusCode !== 6 || attempt >= 2) throw error;
+        await wait(150 * (attempt + 1));
       }
     }
+  }
+  async function readGroup(group: Register[]) {
+    const first = group[0]!, last = group[group.length - 1]!;
+    try {
+      const data = await request(first.address, last.address + last.words - first.address);
+      for (const reg of group)
+        readings.set(reg.key, { ...reg, value: decode(data.subarray((reg.address - first.address) * 2, (reg.address - first.address + reg.words) * 2), reg) });
+    } catch (error) {
+      if ((error as { modbusCode?: number }).modbusCode === 2) {
+        if (group.length > 1) {
+          for (const reg of group) await readGroup([reg]);
+        } else {
+          unsupported.set(first.address, Date.now() + 10 * 60000);
+          readings.set(first.key, { ...first, value: null });
+        }
+      } else throw error;
+    }
+  }
+  let warning: string | null = null;
+  try {
     for (const group of groups) await readGroup(group);
-    if (!readings.some(r => r.value !== null)) throw new Error("Der Zähler liefert keine unterstützten Messwerte.");
-    return readings;
-  } finally { connection.close(); }
+  } catch (error) {
+    const message = `Register ${activeRegister}: ${error instanceof Error ? error.message : "Abfrage fehlgeschlagen."}`;
+    // A late failure of an optional register must not erase successfully read
+    // primary values or incorrectly report the whole meter as unreachable.
+    if (!["energy_import", "power"].some(key => {
+      const value = readings.get(key)?.value;
+      return value !== undefined && value !== null;
+    })) throw new Error(message, { cause: error });
+    warning = `Teilabfrage: ${message} Nicht gelesene Werte sind nicht verfügbar.`;
+  }
+  const result = registers.map(reg => readings.get(reg.key) || { ...reg, value: null });
+  if (!result.some(r => r.value !== null)) throw new Error("Der Zähler liefert keine unterstützten Messwerte.");
+  return { readings: result, warning };
 }

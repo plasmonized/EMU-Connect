@@ -1,4 +1,4 @@
-# EMU Connect 0.01 – lokale Home Assistant App
+# EMU Connect 0.02 – lokale Home Assistant App
 
 ## Umfang
 
@@ -52,7 +52,12 @@ aus geschätzter Leistung oder dem manuell rücksetzbaren App-Zähler.
 
 Die Aufzeichnung beginnt beim ersten gültigen Messwert. Es gibt keinen
 nachträglichen Import aus Home Assistants Recorder und keine erfundene Historie.
-Fehlende/ungültige Messungen bleiben als Lücken sichtbar. Ein Verbrauch über
+Einzelne fehlende/ungültige Messungen löschen nicht die gültigen Messungen
+des gesamten Intervalls. Solche Intervalle sind als Teilintervalle markiert
+und enthalten nur die tatsächlich erfassten Anteile; der Verbrauch kann
+dadurch zu niedrig ausfallen. Vollständig fehlende Intervalle bleiben Lücken.
+Bereits gespeicherte gültige Anteile vormals ausgeblendeter Intervalle werden
+ohne Datenlöschung wieder angezeigt. Ein Verbrauch über
 eine längere Verbindungsunterbrechung wird nicht als Spitze beim Reconnect
 einem einzelnen Intervall zugeschrieben. An Randintervallen und bei
 unvollständiger Erfassung wird auf Teilintervalle hingewiesen.
@@ -72,10 +77,28 @@ Daten unter `/data`. Es werden keine Lüftungssteuerungen oder deren Datenbank �
 
 ## Experimenteller Stand
 
-Die Web-App und das Paket werden gebaut. Eine Installation auf einem echten
-Home-Assistant-Supervisor sowie Messungen an echten EMU-Zählern und einem
-lokalen MQTT-Broker konnten in der Entwicklungsumgebung nicht geprüft werden.
-Dies ist noch keine auf Hardware bestätigte Veröffentlichung.
+Installation und Start auf Home Assistant sowie Messwerte echter EMU-Zähler
+wurden vom Nutzer bestätigt. Die Laufzeitstabilität, insbesondere bei parallelen
+Modbus-Clients, ist noch nicht bestätigt. Transport- und Rechenprüfungen in der
+Entwicklungsumgebung ersetzen keine Prüfung am tatsächlichen TCP-Modul.
+
+## Parallele Modbus-Clients und Störungen
+
+Zwei nur lesende Clients verändern den Zähler nicht, können aber die
+Verbindungs-/Abfragekapazität des TCP-Moduls beanspruchen. Das vorliegende
+Handbuch nennt keine verbindliche Anzahl gleichzeitiger TCP-Clients.
+Die App kann das Verhalten eines zweiten, unabhängig laufenden Clients
+nicht koordinieren und setzt dessen Abschaltung nicht voraus.
+
+Ab Version 0.02: 5 Sekunden Verbindungs-/Antworttimeout, ein begrenzter
+Verbindungsretry, kurze Pausen zwischen Anfragen, Wiederholung bei
+„Gerät beschäftigt“ und temporäres Merken nicht unterstützter Register.
+Gesamtbezug und Gesamtleistung werden zuerst gelesen. Scheitert danach
+ein weiteres Register, bleiben bereits gültige Messwerte erhalten; die UI
+zeigt ausdrücklich eine Teilabfrage. Fehlende Werte werden als nicht
+verfügbar übertragen, nie durch Null oder alte Messwerte ersetzt.
+
+Prüfung: `node scripts/test-modbus.mjs`.
 
 ## Direkt über das GitHub-Repository installieren
 

@@ -43,7 +43,7 @@ export default function MeterDetail() {
   if (meter.isError || !m) return <ErrorState title="Zähler nicht gefunden" detail={errMsg(meter.error)} onRetry={() => meter.refetch()} />;
 
   const doPoll = () => poll.mutate({ id: m.id }, {
-    onSuccess: (r) => { invalidate(m.id); toast({ title: r.status === "online" ? "Neu verbunden und abgefragt" : "Keine Antwort vom Zähler", description: r.error ?? undefined }); },
+    onSuccess: (r) => { invalidate(m.id); toast({ title: r.status === "online" ? r.error ? "Gültige Teilmessung empfangen" : "Neu verbunden und abgefragt" : "Keine Antwort vom Zähler", description: r.error ?? undefined }); },
     onError: (e) => toast({ variant: "destructive", title: "Abfrage fehlgeschlagen", description: errMsg(e) }),
   });
   const toggle = () => update.mutate({ id: m.id, data: { name: m.name, host: m.host, port: m.port, unitId: m.unitId, interval: m.interval, enabled: !m.enabled, mqttEnabled: m.mqttEnabled, location: m.location } }, {
@@ -80,10 +80,10 @@ export default function MeterDetail() {
         </div>
       )}
       {m.error && !m.demo && (
-        <div className="rise mb-6 rounded-xl border border-[hsl(356_50%_85%)] bg-[hsl(356_70%_97%)] p-4">
-          <div className="text-sm font-medium">Letzter Verbindungsfehler</div>
-          <div className="mt-1 font-mono text-xs text-destructive">{m.error}</div>
-          <p className="mt-2 text-xs text-muted-foreground">Prüfen Sie, ob EMU Connect lokal im selben Netz wie der Zähler läuft und Modbus TCP am Zähler aktiviert ist.</p>
+        <div className={cn("rise mb-6 rounded-xl border p-4", m.status === "online" ? "border-[hsl(44_70%_75%)] bg-[hsl(44_90%_95%)]" : "border-[hsl(356_50%_85%)] bg-[hsl(356_70%_97%)]")}>
+          <div className="text-sm font-medium">{m.status === "online" ? "Abfrage unvollständig" : "Letzter Verbindungsfehler"}</div>
+          <div className="mt-1 break-words font-mono text-xs">{m.error}</div>
+          <p className="mt-2 text-xs text-muted-foreground">Netzwerk, TCP-Modul und dessen Client-Limit prüfen. Parallele Modbus-Clients können das Modul zusätzlich auslasten. Gültige Teilmessungen bleiben erhalten; fehlende Werte werden nicht durch Null ersetzt.</p>
         </div>
       )}
 

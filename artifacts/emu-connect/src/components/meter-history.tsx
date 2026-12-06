@@ -58,7 +58,7 @@ export function MeterHistoryPanel({ meterId }: { meterId: string }) {
     <span data-testid="badge-history-demo" className="demo-stripes rounded-full border border-[hsl(44_70%_75%)] px-2.5 py-0.5 text-[11px] font-semibold text-[hsl(38_80%_28%)]">Demo · Beispielverlauf</span>
   );
 
-  const title = <span className="flex items-center gap-2">Verlauf 48 Stunden {badge}</span>;
+  const title = <span className="flex flex-wrap items-center gap-2">Verlauf 48 Stunden {badge}</span>;
 
   if (q.isLoading) return (
     <Panel title="Verlauf 48 Stunden" className="mb-6"><div data-testid="history-loading" className="space-y-3"><Skeleton className="h-4 w-56" /><Skeleton className="h-56 w-full rounded-lg" /></div></Panel>
@@ -73,7 +73,7 @@ export function MeterHistoryPanel({ meterId }: { meterId: string }) {
     (stats.missing ? `, ${stats.missing} Intervalle ohne Daten` : "") + ".";
 
   return (
-    <Panel title={title} className="rise mb-6" aside={<span className="font-mono text-[10px] text-muted-foreground">{f.full.format(from)} – {f.time.format(to)}</span>}>
+    <Panel title={title} className="rise mb-6" aside={<span className="font-mono text-[10px] text-muted-foreground">{f.full.format(from)} – {f.full.format(to)}</span>}>
       {h.demo && (
         <p className="mb-3 text-xs text-muted-foreground"><strong className="text-foreground">Beispieldaten:</strong> Dieser Verlauf stammt vom Demonstrationszähler und zeigt keine echten Messungen.</p>
       )}
@@ -88,27 +88,27 @@ export function MeterHistoryPanel({ meterId }: { meterId: string }) {
           <div className="mb-3 flex flex-wrap items-baseline gap-x-6 gap-y-1">
             <div data-testid="text-history-sum"><span className="tnum font-display text-2xl font-bold">{stats.withEnergy ? nf(2).format(stats.sum) : "–"}</span><span className="ml-1 text-xs text-muted-foreground">kWh erfasst · {stats.withEnergy} Intervalle</span></div>
             {stats.peak && <div data-testid="text-history-peak" className="text-xs text-muted-foreground">Höchstes 15-Min.-Mittel <span className="tnum font-mono text-foreground">{nf(2).format(stats.peak.kw as number)} kW</span> · {f.full.format(stats.peak.t)}</div>}
-            <div className="ml-auto flex items-center gap-4 text-xs" aria-hidden="true">
+            <div className="ml-auto flex flex-wrap items-center gap-x-4 gap-y-1 text-xs" aria-hidden="true">
               <span className="flex items-center gap-1.5"><span className="h-3 w-2.5 rounded-sm" style={{ background: ENERGY }} />Verbrauch je 15 min (kWh)</span>
               <span className="flex items-center gap-1.5"><span className="h-0.5 w-4 rounded" style={{ background: POWER }} />Leistung Ø (kW)</span>
             </div>
           </div>
-          <figure role="img" aria-label={`Diagramm: Leistung und Verbrauch der letzten 48 Stunden. ${summaryText}`} data-testid="chart-history" className="h-60 w-full md:h-64">
+          <figure role="img" aria-label={`Diagramm: Leistung und Verbrauch der letzten 48 Stunden. ${summaryText}`} data-testid="chart-history" className="h-60 min-w-0 w-full md:h-64">
             <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart data={rows} margin={{ top: 6, right: 4, bottom: 0, left: 4 }} barCategoryGap={0}>
+              <ComposedChart data={rows} margin={{ top: 22, right: 4, bottom: 0, left: 4 }} barCategoryGap={0}>
                 <CartesianGrid vertical={false} stroke="hsl(38 18% 88%)" />
                 <XAxis dataKey="t" type="number" scale="time" domain={[from, to]} ticks={ticks} tickFormatter={(t: number) => f.tick.format(t)}
                   tick={{ fontSize: 10, fill: "hsl(205 14% 40%)", fontFamily: "JetBrains Mono" }} tickLine={false} axisLine={{ stroke: "hsl(38 18% 82%)" }} minTickGap={24} />
                 <YAxis yAxisId="kwh" orientation="left" domain={[0, "auto"]} width={44} tickFormatter={(v: number) => nf(2).format(v)}
                   tick={{ fontSize: 10, fill: ENERGY, fontFamily: "JetBrains Mono" }} tickLine={false} axisLine={false}
-                  label={{ value: "kWh", position: "insideTopLeft", offset: 0, dy: -4, fontSize: 10, fill: ENERGY }} />
+                  label={{ value: "kWh", position: "insideTopLeft", offset: 0, dy: -14, fontSize: 10, fill: ENERGY }} />
                 <YAxis yAxisId="kw" orientation="right" domain={[stats.hasNeg ? "auto" : 0, "auto"]} width={44} tickFormatter={(v: number) => nf(1).format(v)}
                   tick={{ fontSize: 10, fill: POWER, fontFamily: "JetBrains Mono" }} tickLine={false} axisLine={false}
-                  label={{ value: "kW", position: "insideTopRight", offset: 0, dy: -4, fontSize: 10, fill: POWER }} />
+                  label={{ value: "kW", position: "insideTopRight", offset: 0, dy: -14, fontSize: 10, fill: POWER }} />
                 {stats.hasNeg && <ReferenceLine yAxisId="kw" y={0} stroke="hsl(205 14% 60%)" strokeDasharray="3 3" />}
                 <Tooltip content={<HistTip fmt={f.full} />} cursor={{ fill: "hsl(187 30% 50% / .08)" }} />
                 <Bar yAxisId="kwh" dataKey="kwh" name="Verbrauch" fill={ENERGY} fillOpacity={0.75} radius={[2, 2, 0, 0]} isAnimationActive={false} />
-                <Line yAxisId="kw" dataKey="kw" name="Leistung" type="linear" stroke={POWER} strokeWidth={1.75} dot={false} connectNulls={false} isAnimationActive={false} activeDot={{ r: 3.5, fill: POWER, stroke: "hsl(40 40% 99%)" }} />
+                <Line yAxisId="kw" dataKey="kw" name="Leistung" type="linear" stroke={POWER} strokeWidth={1.75} dot={{ r: 1.5, strokeWidth: 0 }} connectNulls={false} isAnimationActive={false} activeDot={{ r: 3.5, fill: POWER, stroke: "hsl(40 40% 99%)" }} />
               </ComposedChart>
             </ResponsiveContainer>
           </figure>
@@ -116,7 +116,7 @@ export function MeterHistoryPanel({ meterId }: { meterId: string }) {
         </>
       )}
       <p data-testid="text-history-footer" className="mt-3 border-t pt-3 text-[11px] leading-relaxed text-muted-foreground">
-        Leistung als 15-Minuten-Mittelwert, Balken zeigen den Verbrauch je 15-Minuten-Intervall (kein Zählerstand). Lücken bedeuten fehlende Daten; Ausfälle werden nicht interpoliert. Zeitzone {tz}.
+        Leistung als Mittel der gültigen Messungen je 15 Minuten; Balken zeigen den erfassten Intervallverbrauch (kein Zählerstand). Teilintervalle enthalten nur gemessene Anteile und können den Verbrauch unterschätzen. Vollständig fehlende Daten bleiben Lücken; Ausfälle werden nicht interpoliert. Lokal dauerhaft gespeichert. Zeitzone {tz}.
         {h.recordingSince ? ` Aufzeichnung seit ${f.full.format(new Date(h.recordingSince).getTime())}.` : " Aufzeichnung noch nicht gestartet."}
       </p>
     </Panel>

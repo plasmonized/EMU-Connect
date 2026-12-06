@@ -82,9 +82,11 @@ export function historyPoints(state: HistoryState, now: number) {
     const energy = bucket ? whToKwh(BigInt(bucket.energyWh)) : null;
     points.push({
       time: new Date(Math.max(start, from)).toISOString(),
-      powerW: !outside && bucket && !bucket.invalidPower && bucket.powerCount ? bucket.powerSum / bucket.powerCount : null,
-      energyKwh: !outside && bucket && !bucket.invalidEnergy && bucket.energyCount && typeof energy === "number" ? energy : null,
-      partial: outside || !bucket || bucket.partial || start + historyInterval > now,
+      // A failed sample must not erase all valid samples in this quarter hour.
+      // The persisted aggregates also allow recovering previously hidden data.
+      powerW: !outside && bucket && bucket.powerCount ? bucket.powerSum / bucket.powerCount : null,
+      energyKwh: !outside && bucket && bucket.energyCount && typeof energy === "number" ? energy : null,
+      partial: outside || !bucket || bucket.partial || bucket.invalidPower || bucket.invalidEnergy || start + historyInterval > now,
     });
   }
   return points;

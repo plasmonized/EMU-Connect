@@ -64,10 +64,10 @@ export function EmptyState({ icon, title, children, action }: { icon: ReactNode;
 
 export function Panel({ title, aside, children, className }: { title?: ReactNode; aside?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={cn("rise rounded-xl border bg-card", className)}>
+    <section className={cn("rise min-w-0 rounded-xl border bg-card", className)}>
       {title && (
-        <div className="flex items-center justify-between gap-3 border-b px-5 py-3">
-          <h2 className="text-sm font-semibold">{title}</h2>
+        <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 border-b px-5 py-3">
+          <h2 className="min-w-0 text-sm font-semibold">{title}</h2>
           {aside}
         </div>
       )}

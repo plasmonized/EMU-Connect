@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   useCreateMeter, useUpdateMeter, useDeleteMeter,
@@ -42,12 +42,17 @@ export function MeterFormDialog({ open, onOpenChange, meter }: { open: boolean; 
   const invalidate = useInvalidateMeters();
   const { toast } = useToast();
   const pending = create.isPending || update.isPending;
+  const editing = useRef<string | null>(null);
 
   useEffect(() => {
-    if (open) {
-      setErrors({});
-      setF(toStr(meter ? { name: meter.name, host: meter.host, port: meter.port, unitId: meter.unitId, interval: meter.interval, enabled: meter.enabled, mqttEnabled: meter.mqttEnabled, location: meter.location } : blank));
-    }
+    if (!open) { editing.current = null; return; }
+    const key = meter?.id ?? "new";
+    // Polling replaces the meter object every few seconds. Initialize once per
+    // dialog/device, not on every refresh, so an unsaved draft stays untouched.
+    if (editing.current === key) return;
+    editing.current = key;
+    setErrors({});
+    setF(toStr(meter ? { name: meter.name, host: meter.host, port: meter.port, unitId: meter.unitId, interval: meter.interval, enabled: meter.enabled, mqttEnabled: meter.mqttEnabled, location: meter.location } : blank));
   }, [open, meter]);
 
   const submit = (e: FormEvent) => {

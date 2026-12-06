@@ -20,13 +20,13 @@ export function poll(stored: StoredMeter): Promise<Meter> {
     const previous = snapshots.get(stored.id);
     let current: Meter;
     try {
-      const readings = await readMeter(stored);
+      const result = await readMeter(stored);
       if (store.meters().find(m => m.id === stored.id) !== stored) return view(stored);
       const now = new Date();
-      const accounting = accountEnergy(readings, store.ledger(stored.id), now, stored.interval);
+      const accounting = accountEnergy(result.readings, store.ledger(stored.id), now, stored.interval);
       // Persist accepted high-water marks BEFORE making them visible or publishing.
       store.saveLedger(stored.id, accounting.ledger);
-      current = { ...stored, location: stored.location || "", status: "online", error: null, lastSeen: now.toISOString(), readings: accounting.readings, periodEnergy: null, periodStartedAt: stored.resetAt || null,
+      current = { ...stored, location: stored.location || "", status: "online", error: result.warning, lastSeen: now.toISOString(), readings: accounting.readings, periodEnergy: null, periodStartedAt: stored.resetAt || null,
         energyPeriods: accounting.periods, energyWarning: accounting.warning };
     } catch (error) {
       const message = error instanceof Error ? error.message : "Unbekannter Verbindungsfehler";
@@ -41,6 +41,10 @@ export function poll(stored: StoredMeter): Promise<Meter> {
     catch (err) { logger.error({ err, meterId: stored.id }, "Messverlauf konnte nicht gespeichert werden"); }
     if (previous?.status !== current.status) {
       activity(current.status === "online" ? `${stored.name}: Modbus-Verbindung hergestellt.` : `${stored.name}: ${current.error}`, current.status === "online" ? "success" : "error");
+    }
+    if (current.error && current.error !== previous?.error) {
+      logger.warn({ meterId: stored.id, error: current.error }, "Modbus-Abfrage unvollständig oder fehlgeschlagen");
+      if (current.status === "online") activity(`${stored.name}: ${current.error}`, "error");
     }
     try {
       if (current.status === "online" && (previous?.status !== "online" || previous.readings.filter(r => r.value !== null).length !== current.readings.filter(r => r.value !== null).length))

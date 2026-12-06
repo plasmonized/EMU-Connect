@@ -64,7 +64,7 @@ function MeterRow({ m, onEdit, onDelete, i }: { m: Meter; onEdit: () => void; on
           <span>{m.host || "kein Host"}:{m.port}</span><span>Unit {m.unitId}</span><span>alle {m.interval} s</span>
           {m.location && <span className="font-sans">{m.location}</span>}
         </div>
-        {m.error && !m.demo && <div className="mt-1.5 truncate font-mono text-xs text-destructive">{m.error}</div>}
+        {m.error && !m.demo && <div title={m.error} className={cn("mt-1.5 break-words font-mono text-xs", m.status === "online" ? "text-[hsl(38_80%_28%)]" : "text-destructive")}>{m.error}</div>}
       </div>
       <div className="grid grid-cols-3 gap-6 text-right md:w-[340px]">
         <div><div className="text-[10px] uppercase tracking-wider text-muted-foreground">{h.power?.name ?? "Leistung"}</div>

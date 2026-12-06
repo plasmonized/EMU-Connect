@@ -1,4 +1,4 @@
-# EMU Connect 0.01
+# EMU Connect 0.02
 
 ## Installation über das Repository
 
@@ -27,5 +27,9 @@ Ausführliche Informationen zu Messwerten, monotonen kWh-Zählerständen,
 Kalenderverbrauch, App-Verbrauchsreset, 48h-Diagramm und Datensicherung stehen in
 [`homeassistant/emu_connect/DOCS.md`](homeassistant/emu_connect/DOCS.md).
 
-Die App ist experimentell. Ein Betrieb mit echtem Home-Assistant-Supervisor,
-EMU-Zähler und MQTT-Broker ist in der Entwicklungsumgebung nicht nachgewiesen.
+Installation und Start in Home Assistant sowie das Lesen echter EMU-Zähler
+wurden vom Nutzer bestätigt. Die App ist weiterhin experimentell:
+Version 0.02 korrigiert zurückgesetzte Bearbeitungsfelder, fälschlich verworfene
+Verlaufsintervalle und verbessert die Behandlung von Modbus-Störungen.
+Die Stabilität mit den konkreten Geräten und parallelem zweiten Client
+muss nach dem Update im tatsächlichen Netzwerk beurteilt werden.

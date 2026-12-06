@@ -1,6 +1,6 @@
 # EMU Connect
 
-**Version 0.01 · Experimentelle Home-Assistant-App**
+**Version 0.02 · Experimentelle Home-Assistant-App**
 
 EMU Connect verbindet mehrere **EMU-Professional-Dreiphasen-Energiezähler mit
 TCP/IP-Modul** über Modbus TCP mit Home Assistant. Eine deutschsprachige
@@ -154,8 +154,10 @@ Import aus Home Assistants Recorder findet nicht statt.
 - Leistung: Mittelwert der erfassten Leistungsmessungen je Intervall.
 - Verbrauch: Differenz gültiger Original-kWh-Zählerstände, nicht eine
   Schätzung aus der Leistung.
-- Fehlende oder ungültige Messungen bleiben **Lücken statt künstlicher
-  Nullwerte**.
+- Einzelne fehlerhafte Abfragen verwerfen nicht mehr alle gültigen Messungen
+  des 15-Minuten-Intervalls. Teilintervalle sind gekennzeichnet und enthalten
+  nur erfasste Anteile; sie können den Verbrauch unterschätzen.
+- Vollständig fehlende Intervalle bleiben **Lücken statt künstlicher Nullwerte**.
 - Über längere Ausfälle angesammelter Verbrauch wird nicht als einzelne
   Spitze beim Wiederverbinden dargestellt.
 - Unvollständige Intervalle werden entsprechend gekennzeichnet.
@@ -190,9 +192,10 @@ gelten die Recorder-Einstellungen von Home Assistant.
   Beispieldaten werden niemals über Modbus abgefragt oder an MQTT gesendet.
 
 **Entwicklungsstand:** Build, Rechenlogik, API und Webvorschau wurden geprüft.
-Installation und Betrieb mit echtem Home-Assistant-Supervisor, EMU-Zählern
-und lokalem MQTT-Broker sind noch nicht auf Hardware bestätigt.
-Version 0.01 ist deshalb ausdrücklich experimentell.
+Installation, Start und Messwerte echter EMU-Zähler wurden vom Nutzer bestätigt.
+Die Stabilität im tatsächlichen Netzwerk, insbesondere mit parallel laufendem
+zweitem Client, ist nach den Korrekturen noch zu bestätigen.
+Version 0.02 bleibt deshalb ausdrücklich experimentell.
 
 ## Entwicklung und Prüfungen
 
@@ -208,6 +211,9 @@ node scripts/test-energy-accounting.mjs
 
 # 48h-Verlauf, Intervallverbrauch, Datenlücken und Aufbewahrung
 node scripts/test-meter-history.mjs
+
+# FC03, TCP-Antworten, Geräteauslastung und Teilmessungen simuliert prüfen
+node scripts/test-modbus.mjs
 
 # Nach Änderungen am OpenAPI-Vertrag
 pnpm --filter @workspace/api-spec run codegen
@@ -231,10 +237,10 @@ Zusätzliche Bedien- und Implementierungsdetails stehen in
 
 ## Versionierung
 
-Die Programmversion lautet **0.01** und steht in [`VERSION`](VERSION).
+Die Programmversion lautet **0.02** und steht in [`VERSION`](VERSION).
 Weboberfläche, Home-Assistant-App und MQTT-Discovery-Ursprungsangabe führen
 diese Versionsnummer. Die technischen Node-Pakete und der OpenAPI-Vertrag
-verwenden die entsprechende SemVer-Schreibweise **`0.0.1`**.
+verwenden die entsprechende SemVer-Schreibweise **`0.0.2`**.
 
 ## Referenz und Abgrenzung
 
